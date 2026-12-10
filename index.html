@@ -26,7 +26,7 @@
     --sans:"Noto Sans TC",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:58px}
   body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#0a0f2e 0%,var(--bg) 55%,var(--bg-deep) 100%);background-color:var(--bg);color:var(--text);font-family:var(--sans);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   /* CRT layer 1 — vignette: corners fall off like a curved tube */
   body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;background:radial-gradient(115% 100% at 50% 42%,transparent 62%,rgba(1,2,10,.38) 100%)}
@@ -34,7 +34,7 @@
   body::after{content:"";position:fixed;inset:0;z-index:91;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px);opacity:.5;mix-blend-mode:multiply}
   @media (prefers-reduced-motion:reduce){body::after{opacity:.4}}
   button,select{font-family:inherit;min-height:44px}
-  .wrap{max-width:1060px;margin:0 auto;padding:0 16px 40px}
+  .wrap{max-width:1400px;margin:0 auto;padding:0 16px 40px}
   /* top nav: game-menu style, text + underline indicator */
   .tabs{position:sticky;top:0;z-index:40;display:flex;gap:4px;background:rgba(6,8,26,.96);padding:0;border-bottom:2px solid var(--line2);margin-bottom:8px}
   .tabbtn{flex:0 1 auto;border:none;background:none;color:var(--muted);border-radius:0;padding:14px 16px 12px;font-weight:700;font-size:15px;cursor:pointer;min-height:48px;position:relative;letter-spacing:.04em;font-family:var(--mono)}
@@ -169,7 +169,7 @@
   #shieldTxt{color:var(--cyan)}
   #feverTxt{color:var(--magenta2)}
   /* stage — the CRT screen itself */
-  .stage{position:relative;margin-top:10px;border:2px solid var(--line2);border-radius:4px;overflow:hidden;background:#05081a;box-shadow:0 0 0 1px #000,0 0 26px rgba(0,229,255,.08),inset 0 0 60px rgba(0,0,0,.55)}
+  .stage{position:relative;margin-top:10px;border:2px solid var(--line2);border-radius:4px;overflow:hidden;background:#05081a;box-shadow:0 0 0 1px #000,0 0 26px rgba(0,229,255,.08),inset 0 0 60px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none}
   .stage::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(105% 100% at 50% 45%,transparent 68%,rgba(1,2,12,.42) 100%)}
   .stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);opacity:.55}
   canvas{display:block;width:100%;height:auto;touch-action:none}
@@ -363,6 +363,12 @@
      page scrolls mid-fight */
   .wrap.ingame .tabs{position:static}
   .wrap.ingame .hud{position:sticky;top:0;z-index:40;background:rgba(6,8,26,.97);padding:5px 2px}
+  /* while a run is live the player character IS the cursor: hide the OS
+     pointer over the battlefield so the mouse never visually fights it */
+  .wrap.ingame .stage canvas{cursor:none}
+  /* when the end screen scrolls the HUD into view it must land fully
+     below the sticky tab bar, never half under it */
+  .hud{scroll-margin-top:58px}
   /* stage corner buttons */
   /* during play the stage carries ONE small translucent pause button —
      home / music / sfx / restart all live in the pause menu, so the
@@ -423,6 +429,18 @@
     .wrap.prestart #ovStart .bigbtn.ghost{padding:8px 12px;font-size:13.5px;margin-top:6px;min-height:40px}
     .wrap.prestart .gamefoot{margin-top:10px;font-size:11.5px;line-height:1.6}
   }
+  /* desktop: the end card goes wide and shallow — stats in one row of
+     four, tighter coin block — so every action (再戰一局 / 商店 / 回主
+     選單 / 上傳成績) is on screen at once and the overlay never needs
+     its own scrollbar */
+  @media(min-width:1024px){
+    #ovEnd .card{max-width:920px;padding:20px 24px}
+    #ovEnd .finalstats{grid-template-columns:repeat(4,1fr);margin:10px 0}
+    #ovEnd .coinbreak{font-size:13px;line-height:1.6;padding:10px 12px}
+    #ovEnd .modepick{margin:10px 0 2px}
+    #ovEnd .modepick button{padding:9px 12px}
+    #lbUpload{padding:10px 12px;margin-top:10px}
+  }
   /* phone landscape: one-screen play, compact chrome, wide upgrade cards */
   @media (orientation:landscape) and (max-height:540px){
     .tabs{padding:6px 0 5px}
@@ -438,6 +456,44 @@
     .upcard .t{font-size:14.5px}
     .upcard .d{font-size:12px}
     #ovEnd .card{max-width:660px;padding:14px 16px}
+    /* HUD collapses to ONE compact row: HP/CORE bars flex-shrink, the
+       readout segments keep their whole text at a smaller size, so the
+       battlefield below gets every remaining pixel of the short screen */
+    .hud{flex-wrap:nowrap;gap:4px}
+    .hseg{padding:3px 6px;gap:4px}
+    .hseg.grow{flex:1 1 0;min-width:0}
+    .hseg .hk{font-size:9px;letter-spacing:.02em}
+    .hseg .hv{font-size:11px}
+    .hseg .bar{min-width:20px}
+    .hsep{display:none}
+    .dash-track{width:26px}
+    #dashHudPips{display:none}
+    /* pre-start chrome shrinks too: no hero block (the title lives on
+       the start card), a slim toolbar without the volume sliders (they
+       are in the pause menu), so the start card fits one screen whole */
+    .wrap.prestart .hero{display:none}
+    /* pre-start the HUD only shows default values — hide it until the
+       run starts so the start screen fits whole on a short screen */
+    .wrap.prestart .hud{display:none}
+    .toolbar{padding:5px 0}
+    .toolbar .volctl{display:none}
+    .toolbar .seg button,.toolbar .tbtn{padding:6px 10px;font-size:12.5px;min-height:36px}
+    .toolbar .coinchip{padding:5px 9px;font-size:12.5px}
+    #ovStart .card{max-width:600px;padding:8px 12px}
+    #ovStart .ckick{display:none}
+    #ovStart .gtitle{font-size:36px}
+    #ovStart .gsub{font-size:16px}
+    #ovStart .ctrls{display:none}
+    #ovStart .starthint{display:none}
+    #ovStart #startCoins{display:none}
+    #ovStart #endlessInfo{display:none}
+    #ovStart #howBtn{display:none}
+    #ovStart .modepick{margin:8px 0 2px}
+    #ovStart .modepick button{padding:8px}
+    #ovStart .modepick button small{display:none}
+    #ovStart .bigbtn{padding:9px 12px;margin-top:7px}
+    #ovStart #fsBtnStart{padding:7px 10px;font-size:13px;min-height:36px;margin-top:6px}
+    #ovEnd .finalstats{grid-template-columns:repeat(4,1fr)}
     #joy{width:92px;height:92px}
     #joyHint{left:14px;bottom:12px;width:40px;height:40px}
     #dashBtn{width:58px;height:58px;min-height:58px;right:18px;bottom:20px;font-size:13px}
@@ -495,6 +551,7 @@
     <div id="joy"><div id="joyKnob"></div></div>
     <button id="dashBtn" aria-label="衝刺"><span class="dash-label" id="dashLabel">衝刺</span><span id="dashPips" aria-hidden="true"></span></button>
     <div class="stagebtns">
+      <button id="fsBtn" title="全螢幕" aria-label="全螢幕">⛶</button>
       <button id="stPause" title="暫停（本局強化、音效／音樂、重開、回主選單都在暫停選單裡）" aria-label="暫停">⏸</button>
     </div>
 
@@ -513,6 +570,7 @@
         </div>
         <p id="endlessInfo" style="font-size:12.5px">無盡最佳紀錄：尚無紀錄</p>
         <button class="bigbtn" id="startBtn">開始守衛（第 1 波）</button>
+        <button class="bigbtn ghost" id="fsBtnStart">⛶ 全螢幕模式（體驗更佳）</button>
         <button class="bigbtn ghost" id="howBtn">先看敵人圖鑑 →</button>
       </div>
     </div>
@@ -547,6 +605,7 @@
           <button class="tbtn" id="psMusicBtn">音樂 開</button>
         </div>
         <button class="bigbtn" id="resumeBtn">▶ 繼續戰鬥</button>
+        <button class="bigbtn ghost" id="fsBtnPause">⛶ 全螢幕模式（體驗更佳）</button>
         <button class="bigbtn ghost" id="pauseRestartBtn">↻ 從頭來過</button>
         <button class="bigbtn ghost" id="pauseHomeBtn">⌂ 回到主選單（換模式）</button>
         <p style="font-size:12px">回主選單會放棄本局進度（不結算 Code 幣），可重新選擇模式與難度。</p>
@@ -745,11 +804,20 @@ function fitWorld(){
   var landscape=window.innerWidth>window.innerHeight;
   var targetH;
   if(landscape){
-    /* wide world: fill the viewport height left after the compact HUD */
-    targetH=Math.max(260,Math.min(600,window.innerHeight-118));
+    /* wide world: the stage takes every pixel left under whatever page
+       chrome actually sits above it (tab bar + hero/toolbar when shown +
+       HUD), measured from the stage's real document position. Desktop
+       windows get a far bigger battlefield than the old fixed cap, and
+       a landscape phone fits exactly one screen — no scroll, no crop.
+       In fullscreen the stage IS the viewport, so its top measures 0
+       and the stage fills the whole screen. */
+    var topY=stage.getBoundingClientRect().top+window.scrollY;
+    targetH=window.innerHeight-topY-6;
+    if(!(targetH>0))targetH=window.innerHeight*0.6;
+    targetH=Math.max(230,targetH);
     W=1000;
     H=Math.round(W*targetH/w);
-    if(H<280)H=280;if(H>820)H=820;
+    if(H<230)H=230;if(H>900)H=900;
   }else{
     var ovS=document.getElementById('ovStart');
     var prestart=ovS&&ovS.classList.contains('show')&&w<680;
@@ -2035,6 +2103,13 @@ function canvasPos(e){
   return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
 }
 cv.addEventListener('mousemove',function(e){var p=canvasPos(e);mouse.x=p.x;mouse.y=p.y;mouse.inside=true;});
+/* mouse aim only ever updates from a real mousemove above — a still
+   mouse never drags the aim around while the player moves on keys.
+   Leaving the battlefield drops back to nearest-enemy aim, and coming
+   back in re-aims from the entry point (no stale-position jump) */
+cv.addEventListener('mouseleave',function(){mouse.inside=false;});
+/* the wheel over the battlefield must never scroll the page mid-run */
+stage.addEventListener('wheel',function(e){if(gameActive)e.preventDefault();},{passive:false});
 cv.addEventListener('touchstart',function(){stage.classList.add('touch');},{passive:true});
 /* any real touch anywhere (e.g. tapping 開始守衛) flips the stage into
    touch mode at once, so the hint ring + ghost dash button are already
@@ -2690,6 +2765,11 @@ function endGame(win,reason){
   var newAch=ACH.filter(function(a){return achGot[a.id];}).length;
   document.getElementById('endAch').innerHTML='<p style="color:var(--muted);font-size:13px;margin:10px 0 2px;font-family:var(--mono)">成就 '+newAch+' / '+ACH.length+' · 本局金幣 '+G.coinsGot+' 枚 · FEVER 觸發 '+G.feverCount+' 次</p>';
   document.getElementById('ovEnd').classList.add('show');
+  /* land the HUD fully below the sticky tab bar (scroll-margin-top on
+     .hud does the offset), so the result screen never opens with the
+     HUD half-covered */
+  var hudEl=document.querySelector('.hud');
+  if(hudEl&&hudEl.scrollIntoView)hudEl.scrollIntoView({block:'start'});
   setupLbUpload(endless);
 }
 /* pause menu: list every buff picked this run (from upLv, the same source
@@ -2726,6 +2806,7 @@ function backToMenu(){
   document.getElementById('bossWrap').style.display='none';
   gameActive=false;
   document.getElementById('ovStart').classList.add('show');
+  syncWrap();
   fitWorld();
   newGame();G.state='idle';
   refreshCoinUI();paintMode();updateHUD();syncWrap();
@@ -2735,12 +2816,17 @@ function startGame(){
   ensureAudio();
   upLv={};
   ['ovStart','ovEnd','ovUp','ovPause'].forEach(function(id){document.getElementById(id).classList.remove('show');});
-  /* ovStart is hidden now, so fitWorld() restores the full-size battlefield
-     (the pre-start portrait preview stage is intentionally shorter) */
+  /* flip into the in-game layout FIRST, then measure: fitWorld() sizes
+     the stage from the chrome that will actually be on screen during
+     the run (hero/toolbar collapsed), not the start-screen chrome */
+  gameActive=true;syncWrap();
   fitWorld();
-  newGame();gameActive=true;syncWrap();
+  newGame();syncWrap();
   document.getElementById('bossWrap').style.display='none';
   nextWave();
+  /* hand the keyboard to the game at once: with focus still on the
+     start button, Space/Enter would re-click it instead of dashing */
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
 }
 
 /* ---------- update ---------- */
@@ -3657,6 +3743,10 @@ function loop(now){
 }
 fitWorld();
 newGame();G.state='idle';updateHUD();syncWrap();
+/* re-measure once the layout classes (prestart etc.) have settled, so
+   the first paint already has the stage sized for the real chrome
+   (deferred: refit reads state declared further down the script) */
+setTimeout(function(){refit();},60);
 requestAnimationFrame(loop);
 var fitT=null;
 /* resize / rotate: refit the world; mid-game positions are rescaled (never reset),
@@ -3953,7 +4043,27 @@ document.querySelectorAll('.tabbtn').forEach(function(b){
 });
 document.getElementById('howBtn').addEventListener('click',function(){switchView('how');});
 document.getElementById('shopBtnEnd').addEventListener('click',function(){switchView('shop');});
-document.getElementById('resumeBtn').addEventListener('click',togglePause);
+document.getElementById('resumeBtn').addEventListener('click',function(){togglePause();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();});
+/* fullscreen: the stage element itself goes fullscreen (tab bar, HUD
+   chrome and browser UI all drop away); entering or leaving re-fits
+   the world through the normal resize path, which also auto-pauses a
+   running game so nobody loses a run to the transition */
+function toggleFullscreen(){
+  try{
+    if(document.fullscreenElement){document.exitFullscreen();return;}
+    if(stage.requestFullscreen){
+      var pr=stage.requestFullscreen();
+      if(pr&&pr.catch)pr.catch(function(){try{document.documentElement.requestFullscreen();}catch(e){}});
+    }else if(document.documentElement.requestFullscreen){
+      document.documentElement.requestFullscreen();
+    }
+  }catch(e){}
+}
+['fsBtn','fsBtnStart','fsBtnPause'].forEach(function(id){
+  var b=document.getElementById(id);
+  if(b)b.addEventListener('click',toggleFullscreen);
+});
+document.addEventListener('fullscreenchange',function(){refit();});
 var phb=document.getElementById('pauseHomeBtn');if(phb)phb.addEventListener('click',backToMenu);
 var heb=document.getElementById('homeBtnEnd');if(heb)heb.addEventListener('click',backToMenu);
 document.getElementById('pauseRestartBtn').addEventListener('click',function(){document.getElementById('ovPause').classList.remove('show');startGame();});
