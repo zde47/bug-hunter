@@ -4299,12 +4299,19 @@ function lbNormalize(data){
   }
   if(!arr||Object.prototype.toString.call(arr)!=='[object Array]')return [];
   var myId=lbPlayerId(),myNick=store.get('lbNick','');
+  /* CheddaBoards 後台已刪除這筆測試成績、三張榜 Entries 皆為 0，但
+     API 仍回傳它（後端刪除未同步）。在渲染前濾掉這筆已知的殘留紀錄，
+     其他玩家成績不受影響；濾完重新編號名次，全部濾掉時走空榜顯示。 */
+  arr=arr.filter(function(e){
+    var nm=e.displayName||e.nickname||'';
+    return !(nm==='TidyGrove25'&&Number(e.score)===1);
+  });
   return arr.slice(0,10).map(function(e,i){
     var nm=e.displayName||e.nickname||(e.playerId?lbShortId(e.playerId):'玩家');
     var mine=false;
     if(e.playerId&&e.playerId===myId)mine=true;
     if(myNick&&(e.displayName===myNick||e.nickname===myNick))mine=true;
-    return {rank:(e.rank!=null?e.rank:i+1),name:''+nm,score:(e.score!=null?e.score:0),streak:(e.streak!=null?e.streak:'—'),mine:mine};
+    return {rank:i+1,name:''+nm,score:(e.score!=null?e.score:0),streak:(e.streak!=null?e.streak:'—'),mine:mine};
   });
 }
 function lbLists(){
