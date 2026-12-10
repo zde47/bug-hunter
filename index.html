@@ -486,6 +486,36 @@
     #ovEnd .modepick button{padding:9px 12px}
     #lbUpload{padding:10px 12px;margin-top:10px}
   }
+  /* desktop SHORT windows (1366x768 / 1440x900 once the browser chrome
+     is subtracted leaves only ~640-800px): slim the game-page chrome
+     and the start / end / upgrade cards so tabs + toolbar + HUD +
+     stage still fit one viewport whole and the cards sit fully inside
+     the stage. The overlay's own scrollbar remains only as a fallback
+     for the very tallest content (endless end card, long pause list). */
+  @media(min-width:1024px) and (max-height:820px){
+    .tabbtn{padding:10px 16px 9px;min-height:42px}
+    #view-game .toolbar{padding:7px 0}
+    #view-game .hud{margin-top:6px}
+    #view-game .stage{margin-top:8px}
+    #ovStart .card{padding:12px 20px}
+    #ovStart .modepick{margin:8px 0 2px}
+    #ovStart .modepick button{padding:8px 12px}
+    #ovStart .aimpick{margin-top:8px}
+    #ovStart .bigbtn{margin-top:8px;padding:10px 22px}
+    #ovEnd .card{padding:14px 22px}
+    #ovEnd .finalstats{margin:8px 0}
+    #ovEnd .finalstats div{padding:8px 10px}
+    #ovEnd .coinbreak{padding:9px 12px;line-height:1.55}
+    #ovEnd .modepick{margin:8px 0 2px}
+    #ovEnd .modepick button{padding:8px 12px}
+    #ovEnd .btnrow .bigbtn{padding:10px 8px}
+    #lbUpload{padding:9px 12px;margin-top:9px}
+    #lbEndList{max-height:170px;overflow-y:auto}
+    #ovUp .card{max-width:840px;padding:16px 18px}
+    #ovUp .upgrid{grid-template-columns:repeat(3,1fr);margin-top:10px}
+    #ovUp .upcard{padding:11px 12px}
+    #pauseBuffList{max-height:24vh}
+  }
   /* phone landscape: one-screen play, compact chrome, wide upgrade cards */
   @media (orientation:landscape) and (max-height:540px){
     .tabs{padding:6px 0 5px}
@@ -908,31 +938,38 @@ function fitWorld(){
   var landscape=window.innerWidth>window.innerHeight;
   var targetH;
   if(landscape){
-    /* wide world: the stage takes every pixel left under whatever page
+    /* wide world: the stage takes the space left under whatever page
        chrome actually sits above it (tab bar + toolbar when shown +
-       HUD), measured from the stage's real document position. Desktop
-       windows get a far bigger battlefield than the old fixed cap, and
-       a landscape phone fits exactly one screen — no scroll, no crop.
-       In fullscreen the stage IS the viewport, so its top measures 0
-       and the stage fills the whole screen. */
+       HUD), measured from the stage's real document position, MINUS
+       everything that must stay visible below it — so on desktop the
+       whole game page (tabs + HUD + stage, plus the footer on the
+       start / end screens) fits exactly one viewport at any window
+       size: no page scrollbar, and no stage edge ever crosses the
+       window edge. The world follows the fitted box (W fixed at 1000,
+       H derived from it), and refit() re-runs this on every resize. */
     var wrapEl=document.getElementById('wrap');
-    if(wrapEl&&wrapEl.classList.contains('ingame')){
-      /* in-game landscape: the HUD floats OVER the stage (see the
-         landscape stylesheet), so no chrome height is reserved — the
-         battlefield gets the FULL visible viewport height (100dvh) */
+    var floatLand=window.matchMedia&&window.matchMedia('(orientation: landscape) and (max-height: 540px)').matches;
+    if(wrapEl&&wrapEl.classList.contains('ingame')&&floatLand){
+      /* phone-landscape in-game ONLY: there the HUD really does float
+         OVER the stage and CSS pins the stage to 100dvh, so the
+         battlefield gets the full visible viewport height. On DESKTOP
+         the HUD sits in the flow above the stage — taking the full
+         viewport height there used to push the stage a whole
+         tabs+HUD height past the bottom edge (page scrollbar, stage
+         and pause card cut off), so desktop always measures below. */
       targetH=window.innerHeight;
       if(window.visualViewport&&window.visualViewport.height)targetH=Math.round(window.visualViewport.height);
     }else{
       var topY=stage.getBoundingClientRect().top+window.scrollY;
       targetH=window.innerHeight-topY-6;
-      /* desktop-sized windows: also reserve the strip BELOW the stage
-         (the one-line game footer + the wrap's bottom padding) so the
-         whole start screen — tabs, toolbar, HUD, stage and footer —
-         fits exactly one viewport: no page scroll, and the start
-         card's button is never pushed past the fold.
-         Short landscape phones keep the old fill-to-the-bottom fit. */
-      if(window.innerWidth>=1024&&window.innerHeight>=560){
-        var below=46,foot=document.querySelector('.gamefoot');
+      if(window.innerWidth>=1024){
+        /* desktop: reserve the strip BELOW the stage — the wrap's
+           bottom padding (40px) + a small breathing margin, plus the
+           one-line game footer when it is visible (start / end
+           screens). In-game the toolbar and footer are hidden, so
+           only the padding reserve applies and tabs + HUD + stage
+           still fit one viewport with room to spare. */
+        var below=48,foot=document.querySelector('.gamefoot');
         if(foot&&foot.offsetHeight)below+=foot.offsetHeight+18;
         targetH-=below;
       }
@@ -942,6 +979,10 @@ function fitWorld(){
     W=1000;
     H=Math.round(W*targetH/w);
     if(H<230)H=230;if(H>900)H=900;
+    /* final guard: the clamps above must never push the DISPLAYED stage
+       back past the fitted box — if a clamp padded H, pull it back so
+       the stage bottom stays inside the viewport */
+    if(Math.round(w*H/W)>targetH&&targetH>=200)H=Math.max(160,Math.floor(W*targetH/w));
   }else{
     var ovS=document.getElementById('ovStart');
     var prestart=ovS&&ovS.classList.contains('show')&&w<680;
@@ -952,6 +993,17 @@ function fitWorld(){
       targetH=Math.max(400,Math.min(520,window.innerHeight*0.60));
     }else{
       targetH=Math.min(window.innerHeight*0.74,w*1.5);
+      if(window.innerWidth>=768){
+        /* portrait desktop / tablet windows: also cap the stage by the
+           space actually left under the chrome above it (footer
+           reserved when visible), so it can never run past the
+           bottom edge of the window */
+        var topP=stage.getBoundingClientRect().top+window.scrollY;
+        var availP=window.innerHeight-topP-54;
+        var footP=document.querySelector('.gamefoot');
+        if(footP&&footP.offsetHeight)availP-=footP.offsetHeight+18;
+        if(availP>280)targetH=Math.min(targetH,availP);
+      }
     }
     W=w>=680?1000:640;
     H=Math.round(W*targetH/w);
@@ -2914,6 +2966,11 @@ function endGame(win,reason){
   var hudEl=document.querySelector('.hud');
   if(hudEl&&hudEl.scrollIntoView)hudEl.scrollIntoView({block:'start'});
   setupLbUpload(endless);
+  /* the layout just flipped back out of in-game (toolbar + footer are
+     visible again), so re-measure the stage for THIS chrome: the end
+     screen — tabs + toolbar + HUD + stage + footer — then fits one
+     viewport whole instead of keeping the taller in-game size */
+  refit();
 }
 /* pause menu: list every buff picked this run (from upLv, the same source
    the upgrade cards increment) plus a live attribute summary */
@@ -3957,7 +4014,7 @@ function refit(){
     mouse.x*=sx;mouse.y*=sy;
     if(G.state==='playing')togglePause();
     updateHUD();
-  },200);
+  },80);
 }
 window.addEventListener('resize',refit);
 window.addEventListener('orientationchange',refit);
