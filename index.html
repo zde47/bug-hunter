@@ -50,9 +50,10 @@
   .bestcard{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--amber);border-radius:3px;padding:14px 16px;text-align:left;margin-bottom:8px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
   .bestcard .lab{font-size:11px;color:var(--cyan);letter-spacing:.18em;font-family:var(--mono);text-transform:uppercase}
   .bestcard .val{font-size:32px;font-weight:800;color:var(--amber2);font-family:var(--mono);line-height:1.1}
-  /* header / title block: ONE compact row. This is the only place the
-     big logo appears (the start card no longer repeats it), so the
-     desktop start screen fits a single viewport without scrolling */
+  /* header / title block: ONE compact row. The big logo lives ONLY at
+     the top of the 玩法說明 tab (the landing view) — the game tab has no
+     title row at all, so every pixel of height goes to the battlefield
+     and the start card always fits whole inside the stage */
   .hero{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:10px 0 9px;border-bottom:1px solid var(--line)}
   .hero h1{margin:0;font-family:var(--disp);font-size:clamp(32px,4.2vw,42px);font-weight:400;letter-spacing:.02em;line-height:1;text-transform:uppercase;color:var(--text);text-shadow:3px 0 0 rgba(255,46,136,.5),-3px 0 0 rgba(0,229,255,.5),0 0 22px rgba(43,255,98,.14);white-space:nowrap}
   .hero h1 .en{color:var(--text)}
@@ -60,6 +61,11 @@
   .hero .subttl .pink{color:var(--magenta)}
   .hero .kick{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--cyan);text-transform:uppercase;margin-left:auto;white-space:nowrap}
   .hero .kick::before{content:"▸ "}
+  /* 玩法說明 landing page: prominent go-play button (top under the logo
+     and again at the page bottom) — switches to the game tab, where the
+     player picks mode / difficulty and presses 開始守衛 themselves */
+  .playcta{max-width:560px;margin:16px auto 2px}
+  .playcta .bigbtn{margin-top:0;font-size:18px;padding:15px 26px}
   /* toolbar */
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
   .toolbar label{font-size:11px;color:var(--cyan);font-weight:700;font-family:var(--mono);letter-spacing:.18em}
@@ -162,7 +168,10 @@
     .tabbtn{font-size:14px;padding:12px 10px 10px;min-height:48px;flex:1}
     .tabbtn.on::after{left:8px;right:8px}
     .hero{padding:8px 0 7px;gap:10px}
-    .hero .kick{display:none}
+    /* narrow screens: the kick line takes its own full row under the
+       title instead of being squeezed beside it (its nowrap text used
+       to spill past the right edge and scroll the whole page) */
+    .hero .kick{flex:1 1 100%;margin-left:0}
     .hero p{font-size:13px;line-height:1.55}
     .toolbar{padding:10px 0;gap:6px}
     .seg button,.tbtn{padding:7px 11px;font-size:13px}
@@ -405,6 +414,10 @@
     .wrap.prestart .hero h1{font-size:30px;line-height:1.05;letter-spacing:.02em;white-space:nowrap}
     .wrap.prestart .hero h1 br{display:none}
     .wrap.prestart .hero p{font-size:12px;line-height:1.4;margin:3px 0 0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* the subtitle keeps its natural width (the generic flex:1 above
+       shrank it below its nowrap text); the kick wraps to its own row */
+    .wrap.prestart .hero .subttl{flex:0 0 auto}
+    .wrap.prestart .hero .kick{flex:1 1 100%;margin-left:0;margin-top:2px}
     .wrap.prestart .toolbar{padding:6px;gap:5px;border-radius:3px}
     .wrap.prestart .toolbar label{font-size:12px}
     .wrap.prestart .toolbar .seg{gap:4px}
@@ -442,14 +455,14 @@
     .wrap.prestart #ovStart .bigbtn.ghost{padding:8px 12px;font-size:13.5px;margin-top:6px;min-height:40px}
     .wrap.prestart .gamefoot{margin-top:10px;font-size:11.5px;line-height:1.6}
   }
-  /* desktop: the start card is shallow too (no repeated logo, no
-     controls paragraph — the full guide lives on the 玩法說明 tab), so
+  /* desktop: the start card is shallow (no logo, no aim-mode essay —
+     the toggles only; the full explanation lives on the 玩法說明 tab),
+     and with the game tab's title row gone the stage is taller, so
      mode / aim / coins / start all sit inside the stage at once */
   @media(min-width:1024px){
-    .wrap.prestart .hero{padding:7px 0 6px}
     .wrap.prestart .toolbar{padding:7px 0}
     .wrap.prestart .hud{margin-top:6px}
-    #ovStart .card{padding:18px 22px}
+    #ovStart .card{padding:14px 22px}
     #ovStart .modepick{margin:10px 0 2px}
     #ovStart .aimpick{margin-top:8px}
     #ovStart #startCoins{margin:2px 0}
@@ -495,10 +508,10 @@
     .hsep{display:none}
     .dash-track{width:26px}
     #dashHudPips{display:none}
-    /* pre-start chrome shrinks too: no hero block (the title lives on
-       the start card), a slim toolbar without the volume sliders (they
-       are in the pause menu), so the start card fits one screen whole */
-    .wrap.prestart .hero{display:none}
+    /* pre-start chrome shrinks too: a slim toolbar without the volume
+       sliders (they are in the pause menu), so the start card fits one
+       screen whole. (The big logo lives on the 玩法說明 tab now, so
+       there is no title row left to hide here.) */
     /* pre-start the HUD only shows default values — hide it until the
        run starts so the start screen fits whole on a short screen */
     .wrap.prestart .hud{display:none}
@@ -562,20 +575,14 @@
 <div class="wrap" id="wrap">
 
   <nav class="tabs" aria-label="主導覽">
-    <button class="tabbtn" data-view="how">玩法說明</button>
-    <button class="tabbtn on" data-view="game">遊戲</button>
+    <button class="tabbtn on" data-view="how">玩法說明</button>
+    <button class="tabbtn" data-view="game">遊戲</button>
     <button class="tabbtn" data-view="shop">商店</button>
     <button class="tabbtn" data-view="ach">成就</button>
   </nav>
 
   <!-- ============ VIEW: GAME ============ -->
-  <div class="view active" id="view-game">
-  <div class="hero">
-    <h1><span class="en">Bug Hunter</span></h1>
-    <div class="subttl">程式碼<em style="font-style:normal;color:var(--magenta)">守衛戰</em></div>
-    <div class="kick">Tower Defense — Wave Survival</div>
-  </div>
-
+  <div class="view" id="view-game">
   <div class="toolbar">
     <label>DIFFICULTY</label>
     <div class="seg" id="diffSeg">
@@ -628,7 +635,6 @@
             <button type="button" data-aim="auto" class="on">自動瞄準</button>
             <button type="button" data-aim="mouse">滑鼠瞄準</button>
           </div>
-          <span class="aimnote">自動瞄準（預設）：武器自動鎖定最近的敵人，你專心走位就好，滑鼠移動不會干擾方向。滑鼠瞄準：改由滑鼠決定射擊方向。選擇會記住，暫停選單也能切換。</span>
         </div>
         <p id="endlessInfo" style="font-size:12.5px">無盡最佳紀錄：尚無紀錄</p>
         <button class="bigbtn" id="startBtn">開始守衛（第 1 波）</button>
@@ -723,7 +729,13 @@
   </div><!-- /view-game -->
 
   <!-- ============ VIEW: HOW TO PLAY ============ -->
-  <div class="view" id="view-how">
+  <div class="view active" id="view-how">
+  <div class="hero">
+    <h1><span class="en">Bug Hunter</span></h1>
+    <div class="subttl">程式碼<em style="font-style:normal;color:var(--magenta)">守衛戰</em></div>
+    <div class="kick">Tower Defense — Wave Survival</div>
+  </div>
+  <div class="playcta"><button class="bigbtn playNowBtn" type="button">▶ 開始遊玩</button></div>
   <div class="viewhead"><h2>玩法說明</h2><p>先看懂規則，再回遊戲開打——守住 Core，撐過 10 波就贏了；想刷 Code 幣就去無盡模式。</p></div>
 
   <section class="blk">
@@ -814,6 +826,8 @@
     </div>
   </section>
 
+  <div class="playcta" style="margin-top:28px"><button class="bigbtn playNowBtn" type="button">▶ 開始遊玩</button></div>
+
   </div><!-- /view-how -->
 
   <!-- ============ VIEW: SHOP ============ -->
@@ -875,7 +889,7 @@ function fitWorld(){
   var targetH;
   if(landscape){
     /* wide world: the stage takes every pixel left under whatever page
-       chrome actually sits above it (tab bar + hero/toolbar when shown +
+       chrome actually sits above it (tab bar + toolbar when shown +
        HUD), measured from the stage's real document position. Desktop
        windows get a far bigger battlefield than the old fixed cap, and
        a landscape phone fits exactly one screen — no scroll, no crop.
@@ -893,9 +907,9 @@ function fitWorld(){
       targetH=window.innerHeight-topY-6;
       /* desktop-sized windows: also reserve the strip BELOW the stage
          (the one-line game footer + the wrap's bottom padding) so the
-         whole start screen — tabs, compact title row, toolbar, HUD,
-         stage and footer — fits exactly one viewport: no page scroll,
-         and the start card's button is never pushed past the fold.
+         whole start screen — tabs, toolbar, HUD, stage and footer —
+         fits exactly one viewport: no page scroll, and the start
+         card's button is never pushed past the fold.
          Short landscape phones keep the old fill-to-the-bottom fit. */
       if(window.innerWidth>=1024&&window.innerHeight>=560){
         var below=46,foot=document.querySelector('.gamefoot');
@@ -1683,6 +1697,7 @@ function drawCodexDemos(){
 function startCodex(){stopCodex();codexTimer=setInterval(function(){codexTime+=0.06;drawCodexDemos();},60);}
 function stopCodex(){if(codexTimer){clearInterval(codexTimer);codexTimer=null;}}
 renderCodex();
+startCodex(); /* 玩法說明 is the default landing view, so its demos run from load */
 
 /* ---------- toast ---------- */
 var toastEl=document.getElementById('toast'),toastT=null;
@@ -4137,7 +4152,7 @@ function uploadLbScore(){
 })();
 
 /* ---------- view switching ---------- */
-var currentView='game';
+var currentView='how';
 function switchView(name){
   if(name===currentView)return;
   if(currentView==='game'&&name!=='game'&&G&&G.state==='playing'){togglePause();}
@@ -4150,13 +4165,19 @@ function switchView(name){
   syncWrap();
   if(name==='shop'){renderShop();startShopPreview();}
   if(name==='how'){renderCodex();startCodex();}
-  if(name==='game'){refit();}
+  if(name==='game'){fitWorld();refit();}
   if(name==='ach'){loadLeaderboard();}
 }
 document.querySelectorAll('.tabbtn').forEach(function(b){
   b.addEventListener('click',function(){switchView(b.getAttribute('data-view'));});
 });
 document.getElementById('howBtn').addEventListener('click',function(){switchView('how');});
+/* 玩法說明 is the landing view: its 開始遊玩 buttons (top + bottom)
+   switch to the game tab only — the player still picks mode /
+   difficulty there and presses 開始守衛 to actually start */
+document.querySelectorAll('.playNowBtn').forEach(function(b){
+  b.addEventListener('click',function(){switchView('game');});
+});
 document.getElementById('shopBtnEnd').addEventListener('click',function(){switchView('shop');});
 document.getElementById('resumeBtn').addEventListener('click',function(){togglePause();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();});
 /* fullscreen: the stage element itself goes fullscreen (tab bar, HUD
