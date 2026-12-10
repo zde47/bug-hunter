@@ -709,7 +709,7 @@
         <div id="endAch" style="text-align:left"></div>
         <div id="lbUpload" style="display:none">
           <div class="ckick">Endless Leaderboard</div>
-          <p style="color:var(--muted);font-size:13px;line-height:1.65;margin:0">無盡成績可以上傳到<b style="color:#fff">全班排行榜</b>（挑戰模式不列入）。每台裝置有自己的玩家身分與本機紀錄，同學各玩各的、互不覆蓋。</p>
+          <p style="color:var(--muted);font-size:13px;line-height:1.65;margin:0">無盡成績可以上傳到<b style="color:#fff">線上排行榜</b>（挑戰模式不列入）。每台裝置有自己的玩家身分與本機紀錄，同學各玩各的、互不覆蓋。</p>
           <div id="lbForm">
             <label style="display:block;font-size:12px;color:var(--cyan);font-family:var(--mono);letter-spacing:.12em;margin-top:10px">暱稱 NICKNAME<input id="lbNickInput" type="text" maxlength="16" autocomplete="off" placeholder="輸入暱稱（最多 16 字）"></label>
             <p class="lbnote">中文暱稱會以顯示名稱上榜；純英文／數字／底線（3–16 字）會同時登記為榜上 ID。留空也可以上傳，系統會給你一個代號。</p>
@@ -751,9 +751,9 @@
     </div>
     <div class="grid2" style="margin-top:8px">
       <div class="tile"><h3>挑戰模式</h3><p>10 波敵人 + 最終 Boss「NULL_POINTER.exe」。第 5 波菁英與第 10 波 Boss 都不會撞 Core 消失，必須真正擊殺才算過波／通關。通關依難度獲得 Code 幣獎勵：簡單 50 / 普通 100 / 地獄 200，擊殺 Boss 再 +100。</p></div>
-      <div class="tile"><h3>無盡模式</h3><p>波次無限，敵人每波變強約 8%，每 5 波有菁英怪、每 10 波有 Boss 變體；菁英與 Boss 同樣必須擊殺才算過波。結算 Code 幣 <b style="color:#fff">+50%</b>，是刷幣與衝紀錄的主場。無盡結算時可輸入暱稱把成績上傳到<b style="color:#fff">全班排行榜</b>（在「成就」頁查看前 10 名）；挑戰模式不列入排行榜。</p></div>
+      <div class="tile"><h3>無盡模式</h3><p>波次無限，敵人每波變強約 8%，每 5 波有菁英怪、每 10 波有 Boss 變體；菁英與 Boss 同樣必須擊殺才算過波。結算 Code 幣 <b style="color:#fff">+50%</b>，是刷幣與衝紀錄的主場。無盡結算時可輸入暱稱把成績上傳到<b style="color:#fff">線上排行榜</b>（在「成就」頁查看前 10 名）；挑戰模式不列入排行榜。</p></div>
     </div>
-    <p class="sub" style="margin-top:10px">關於計分與紀錄：<b style="color:#fff">只有無盡模式的分數會計入線上排行榜</b>，結算時輸入暱稱即可上傳（也可以先到「成就」頁設定好你的暱稱，結算時會自動帶入）。成就、敵人圖鑑解鎖、Code 幣與造型都存在<b style="color:#fff">你自己的裝置</b>上，每位玩家各自獨立、互不影響；全班只有排行榜是共用的。</p>
+    <p class="sub" style="margin-top:10px">關於計分與紀錄：<b style="color:#fff">只有無盡模式的分數會計入線上排行榜</b>，結算時輸入暱稱即可上傳（也可以先到「成就」頁設定好你的暱稱，結算時會自動帶入）。成就、敵人圖鑑解鎖、Code 幣與造型都存在<b style="color:#fff">你自己的裝置</b>上，每位玩家各自獨立、互不影響；只有排行榜是線上共用的。</p>
   </section>
 
   <section class="blk">
@@ -873,8 +873,8 @@
   <section class="blk">
     <div class="bestcard"><div class="lab">Best Score — 挑戰最高分</div><div class="val" id="bestVal">0</div><div class="lab" id="bestWave">—</div></div>
     <div class="bestcard"><div class="lab">Endless Best — 無盡最佳</div><div class="val" id="endlessBestVal">—</div><div class="lab" id="endlessBestSub">尚無紀錄</div></div>
-    <h2>無盡排行榜（全班線上）</h2>
-    <p class="sub">無盡模式專屬：結算時輸入暱稱上傳成績，全班共用同一個榜單，挑戰模式不列入。每台裝置有自己的 playerId；成就、Code 幣與本機最佳都存在各自裝置上，同學之間互不影響。</p>
+    <h2>無盡排行榜</h2>
+    <p class="sub">無盡模式專屬：結算時輸入暱稱上傳成績，所有玩家共用同一個榜單，挑戰模式不列入。每台裝置有自己的 playerId；成就、Code 幣與本機最佳都存在各自裝置上，同學之間互不影響。</p>
     <div class="lbbox">
       <div class="lbtop"><span id="lbStatus">排行榜</span><button class="tbtn" id="lbRefreshBtn">↻ 重新整理</button></div>
       <div class="lbnick">
@@ -4131,7 +4131,7 @@ function loadLeaderboard(){
   var status=document.getElementById('lbStatus'),lists=lbLists();
   if(!lbConfigured()){
     if(status)status.textContent='排行榜即將開放';
-    lbRenderMessage(lists,'管理者填入 API key 後，全班的無盡成績會即時顯示在這裡。目前先看你的本機最佳紀錄：');
+    lbRenderMessage(lists,'管理者填入 API key 後，所有玩家的無盡成績會即時顯示在這裡。目前先看你的本機最佳紀錄：');
     lbRenderLocal(lists);
     return;
   }
@@ -4147,7 +4147,7 @@ function loadLeaderboard(){
     }
     res.json().then(function(data){
       var rows=lbNormalize(data);
-      if(status)status.textContent='全班無盡排行榜 · 前 '+rows.length+' 名';
+      if(status)status.textContent='無盡排行榜 · 前 '+rows.length+' 名';
       if(rows.length){lbRenderRows(lists,rows);}
       else lbRenderMessage(lists,'榜上還沒有成績 — 成為第一個上傳的人！');
     }).catch(function(){
@@ -4169,7 +4169,7 @@ function setupLbUpload(endless){
   if(inp)inp.value=store.get('lbNick','');
   if(!lbConfigured()){
     if(form)form.style.display='none';
-    if(msg)msg.textContent='排行榜即將開放 — 管理者填入 API key 後，無盡成績就能上傳到全班排行榜。';
+    if(msg)msg.textContent='排行榜即將開放 — 管理者填入 API key 後，無盡成績就能上傳到線上排行榜。';
     return;
   }
   if(form)form.style.display='block';
@@ -4201,7 +4201,7 @@ function uploadLbScore(){
     if(res&&res.ok){
       lbState.uploaded=true;
       if(btn){btn.disabled=true;btn.textContent='✓ 已上傳';}
-      if(msg)msg.textContent='已上傳到全班排行榜！最新榜單：';
+      if(msg)msg.textContent='已上傳到線上排行榜！最新榜單：';
       loadLeaderboard();
     }else{
       if(btn){btn.disabled=false;btn.textContent='上傳成績';}
