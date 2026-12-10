@@ -50,15 +50,16 @@
   .bestcard{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--amber);border-radius:3px;padding:14px 16px;text-align:left;margin-bottom:8px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;box-shadow:4px 4px 0 rgba(0,0,0,.45)}
   .bestcard .lab{font-size:11px;color:var(--cyan);letter-spacing:.18em;font-family:var(--mono);text-transform:uppercase}
   .bestcard .val{font-size:32px;font-weight:800;color:var(--amber2);font-family:var(--mono);line-height:1.1}
-  /* header / title block */
-  .hero{padding:18px 0 14px;border-bottom:1px solid var(--line)}
-  .hero .kick{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--cyan);text-transform:uppercase;margin-bottom:6px}
-  .hero .kick::before{content:"▸ "}
-  .hero h1{margin:0;font-family:var(--disp);font-size:clamp(52px,9vw,84px);font-weight:400;letter-spacing:.02em;line-height:.95;text-transform:uppercase;color:var(--text);text-shadow:3px 0 0 rgba(255,46,136,.5),-3px 0 0 rgba(0,229,255,.5),0 0 22px rgba(43,255,98,.14)}
+  /* header / title block: ONE compact row. This is the only place the
+     big logo appears (the start card no longer repeats it), so the
+     desktop start screen fits a single viewport without scrolling */
+  .hero{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;padding:10px 0 9px;border-bottom:1px solid var(--line)}
+  .hero h1{margin:0;font-family:var(--disp);font-size:clamp(32px,4.2vw,42px);font-weight:400;letter-spacing:.02em;line-height:1;text-transform:uppercase;color:var(--text);text-shadow:3px 0 0 rgba(255,46,136,.5),-3px 0 0 rgba(0,229,255,.5),0 0 22px rgba(43,255,98,.14);white-space:nowrap}
   .hero h1 .en{color:var(--text)}
-  .hero .subttl{font-size:clamp(20px,4vw,30px);font-weight:900;letter-spacing:.12em;margin-top:4px;color:var(--text)}
+  .hero .subttl{font-size:clamp(17px,2.4vw,21px);font-weight:900;letter-spacing:.12em;color:var(--text);white-space:nowrap}
   .hero .subttl .pink{color:var(--magenta)}
-  .hero p{margin:10px 0 0;color:var(--muted);font-size:14px;max-width:560px;line-height:1.65}
+  .hero .kick{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--cyan);text-transform:uppercase;margin-left:auto;white-space:nowrap}
+  .hero .kick::before{content:"▸ "}
   /* toolbar */
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
   .toolbar label{font-size:11px;color:var(--cyan);font-weight:700;font-family:var(--mono);letter-spacing:.18em}
@@ -160,7 +161,8 @@
     .tabs{gap:0}
     .tabbtn{font-size:14px;padding:12px 10px 10px;min-height:48px;flex:1}
     .tabbtn.on::after{left:8px;right:8px}
-    .hero{padding:12px 0 10px}
+    .hero{padding:8px 0 7px;gap:10px}
+    .hero .kick{display:none}
     .hero p{font-size:13px;line-height:1.55}
     .toolbar{padding:10px 0;gap:6px}
     .seg button,.tbtn{padding:7px 11px;font-size:13px}
@@ -440,6 +442,20 @@
     .wrap.prestart #ovStart .bigbtn.ghost{padding:8px 12px;font-size:13.5px;margin-top:6px;min-height:40px}
     .wrap.prestart .gamefoot{margin-top:10px;font-size:11.5px;line-height:1.6}
   }
+  /* desktop: the start card is shallow too (no repeated logo, no
+     controls paragraph — the full guide lives on the 玩法說明 tab), so
+     mode / aim / coins / start all sit inside the stage at once */
+  @media(min-width:1024px){
+    .wrap.prestart .hero{padding:7px 0 6px}
+    .wrap.prestart .toolbar{padding:7px 0}
+    .wrap.prestart .hud{margin-top:6px}
+    #ovStart .card{padding:18px 22px}
+    #ovStart .modepick{margin:10px 0 2px}
+    #ovStart .aimpick{margin-top:8px}
+    #ovStart #startCoins{margin:2px 0}
+    #ovStart #endlessInfo{margin:2px 0}
+    #ovStart .bigbtn{margin-top:9px;padding:10px 22px}
+  }
   /* desktop: the end card goes wide and shallow — stats in one row of
      four, tighter coin block — so every action (再戰一局 / 商店 / 回主
      選單 / 上傳成績) is on screen at once and the overlay never needs
@@ -546,8 +562,8 @@
 <div class="wrap" id="wrap">
 
   <nav class="tabs" aria-label="主導覽">
-    <button class="tabbtn on" data-view="game">遊戲</button>
     <button class="tabbtn" data-view="how">玩法說明</button>
+    <button class="tabbtn on" data-view="game">遊戲</button>
     <button class="tabbtn" data-view="shop">商店</button>
     <button class="tabbtn" data-view="ach">成就</button>
   </nav>
@@ -555,9 +571,9 @@
   <!-- ============ VIEW: GAME ============ -->
   <div class="view active" id="view-game">
   <div class="hero">
-    <div class="kick">Tower Defense — Wave Survival</div>
     <h1><span class="en">Bug Hunter</span></h1>
     <div class="subttl">程式碼<em style="font-style:normal;color:var(--magenta)">守衛戰</em></div>
+    <div class="kick">Tower Defense — Wave Survival</div>
   </div>
 
   <div class="toolbar">
@@ -601,10 +617,6 @@
     <div class="overlay show" id="ovStart">
       <div class="card">
         <div class="ckick">Tower Defense</div>
-        <div class="gtitle">Bug Hunter</div>
-        <div class="gsub">程式碼<em>守衛戰</em></div>
-        <div class="ctrls"><b>PC</b> — WASD / 方向鍵移動 · 自動瞄準（預設，自動鎖定最近敵人＋自動射擊，滑鼠不干擾）· 空白鍵衝刺 · 想自己瞄可在下方切換滑鼠瞄準<br><b>MOBILE</b> — 在戰場左半部按住拖曳，浮動搖桿會出現在手指位置，放開就消失 · 右下按鈕衝刺 · 自動鎖定最近敵人</div>
-        <p class="starthint">手機橫放體驗更佳：戰場更寬、走位空間更大。</p>
         <p id="startCoins" style="color:var(--amber);font-weight:700;font-family:var(--mono);font-size:13px">CODE 幣餘額 0</p>
         <div class="modepick" id="modePickStart">
           <button data-m="story" class="on">挑戰模式<small>10 波挑戰 + 最終 Boss，通關拿獎勵</small></button>
@@ -620,7 +632,7 @@
         </div>
         <p id="endlessInfo" style="font-size:12.5px">無盡最佳紀錄：尚無紀錄</p>
         <button class="bigbtn" id="startBtn">開始守衛（第 1 波）</button>
-        <button class="bigbtn ghost" id="fsBtnStart">⛶ 全螢幕模式（體驗更佳）</button>
+        <button class="bigbtn ghost" id="fsBtnStart">⛶ 全螢幕模式</button>
         <button class="bigbtn ghost" id="howBtn">先看敵人圖鑑 →</button>
       </div>
     </div>
@@ -663,7 +675,7 @@
           <span class="aimnote">自動瞄準：鎖定最近敵人、滑鼠不干擾；滑鼠瞄準：由滑鼠決定方向。切換立即生效並會記住。</span>
         </div>
         <button class="bigbtn" id="resumeBtn">▶ 繼續戰鬥</button>
-        <button class="bigbtn ghost" id="fsBtnPause">⛶ 全螢幕模式（體驗更佳）</button>
+        <button class="bigbtn ghost" id="fsBtnPause">⛶ 全螢幕模式</button>
         <button class="bigbtn ghost" id="pauseRestartBtn">↻ 從頭來過</button>
         <button class="bigbtn ghost" id="pauseHomeBtn">⌂ 回到主選單（換模式）</button>
         <p style="font-size:12px">回主選單會放棄本局進度（不結算 Code 幣），可重新選擇模式與難度。</p>
@@ -879,6 +891,17 @@ function fitWorld(){
     }else{
       var topY=stage.getBoundingClientRect().top+window.scrollY;
       targetH=window.innerHeight-topY-6;
+      /* desktop-sized windows: also reserve the strip BELOW the stage
+         (the one-line game footer + the wrap's bottom padding) so the
+         whole start screen — tabs, compact title row, toolbar, HUD,
+         stage and footer — fits exactly one viewport: no page scroll,
+         and the start card's button is never pushed past the fold.
+         Short landscape phones keep the old fill-to-the-bottom fit. */
+      if(window.innerWidth>=1024&&window.innerHeight>=560){
+        var below=46,foot=document.querySelector('.gamefoot');
+        if(foot&&foot.offsetHeight)below+=foot.offsetHeight+18;
+        targetH-=below;
+      }
       if(!(targetH>0))targetH=window.innerHeight*0.6;
     }
     targetH=Math.max(230,targetH);
