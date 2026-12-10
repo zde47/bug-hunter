@@ -357,6 +357,11 @@
   .lbtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
   .lbtop #lbStatus{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.1em}
   .lbtop .tbtn{margin-left:auto;min-height:36px;padding:5px 12px}
+  .lbnick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  .lbnick label{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:.14em;font-weight:700;white-space:nowrap}
+  .lbnick input{flex:1 1 180px;min-width:140px;background:var(--panel2);border:1px solid var(--line2);border-radius:3px;color:var(--text);font-family:var(--mono);font-size:14px;padding:9px 11px;min-height:40px}
+  .lbnick .tbtn{min-height:40px}
+  .lbnickmsg{font-family:var(--mono);font-size:12px;color:var(--amber2)}
   .lblist{display:flex;flex-direction:column}
   .lbrow{display:flex;align-items:baseline;gap:10px;padding:7px 8px;border-bottom:1px solid var(--line);font-size:14px}
   .lbrow:last-child{border-bottom:none}
@@ -735,7 +740,6 @@
     <div class="subttl">程式碼<em style="font-style:normal;color:var(--magenta)">守衛戰</em></div>
     <div class="kick">Tower Defense — Wave Survival</div>
   </div>
-  <div class="playcta"><button class="bigbtn playNowBtn" type="button">▶ 開始遊玩</button></div>
   <div class="viewhead"><h2>玩法說明</h2><p>先看懂規則，再回遊戲開打——守住 Core，撐過 10 波就贏了；想刷 Code 幣就去無盡模式。</p></div>
 
   <section class="blk">
@@ -749,6 +753,7 @@
       <div class="tile"><h3>挑戰模式</h3><p>10 波敵人 + 最終 Boss「NULL_POINTER.exe」。第 5 波菁英與第 10 波 Boss 都不會撞 Core 消失，必須真正擊殺才算過波／通關。通關依難度獲得 Code 幣獎勵：簡單 50 / 普通 100 / 地獄 200，擊殺 Boss 再 +100。</p></div>
       <div class="tile"><h3>無盡模式</h3><p>波次無限，敵人每波變強約 8%，每 5 波有菁英怪、每 10 波有 Boss 變體；菁英與 Boss 同樣必須擊殺才算過波。結算 Code 幣 <b style="color:#fff">+50%</b>，是刷幣與衝紀錄的主場。無盡結算時可輸入暱稱把成績上傳到<b style="color:#fff">全班排行榜</b>（在「成就」頁查看前 10 名）；挑戰模式不列入排行榜。</p></div>
     </div>
+    <p class="sub" style="margin-top:10px">關於計分與紀錄：<b style="color:#fff">只有無盡模式的分數會計入線上排行榜</b>，結算時輸入暱稱即可上傳（也可以先到「成就」頁設定好你的暱稱，結算時會自動帶入）。成就、敵人圖鑑解鎖、Code 幣與造型都存在<b style="color:#fff">你自己的裝置</b>上，每位玩家各自獨立、互不影響；全班只有排行榜是共用的。</p>
   </section>
 
   <section class="blk">
@@ -784,8 +789,8 @@
   </section>
 
   <section class="blk">
-    <h2>Roguelite 強化池（30 種・每波 3 選 1）</h2>
-    <p class="sub">每過一波隨機抽 3 張強化卡，整局的流派由你的選擇決定：速射流、追蹤導彈流、環繞刃近戰流、無人機僚機流、冰凍燃燒爆裂的元素流……30 種強化讓每局都不一樣。抽到「幸運重抽」還能重抽一組選項！</p>
+    <h2>Roguelite 強化池（38 種・每波 3 選 1）</h2>
+    <p class="sub">每過一波隨機抽 3 張強化卡，整局的流派由你的選擇決定：速射流、追蹤彈頭流、環繞刃近戰流、無人機僚機流、冰凍燃燒爆裂的元素流、控制力場流……38 種強化讓每局都不一樣。抽到「幸運重抽」還能重抽一組選項！</p>
     <div class="grid2">
       <div class="tile"><ul>
         <li><b style="color:#fff">超頻射速</b> — 射速 +22%</li>
@@ -793,8 +798,11 @@
         <li><b style="color:#fff">分裂彈</b> — 每次多發射 1 顆子彈（散射）</li>
         <li><b style="color:#fff">閃電鏈</b> — 命中時電弧跳到附近敵人</li>
         <li><b style="color:#fff">暴擊晶片</b> — 暴擊率 +12%（暴擊 2 倍傷害）</li>
-        <li><b style="color:#fff">追蹤導彈</b> — 部分子彈會自動追蹤敵人（可疊加比例）</li>
+        <li><b style="color:#fff">追蹤彈頭</b> — 子彈飛行中會自己轉向追蹤最近的敵人（疊加後比例與轉向都更強；瞄準本身已是自動鎖定，這是子彈的追蹤）</li>
         <li><b style="color:#fff">穿透彈</b> — 子彈穿透 +1 名敵人（可疊加）</li>
+        <li><b style="color:#fff">核心超頻</b> — 基礎傷害 +4（固定值，不吃百分比稀釋，可疊加）</li>
+        <li><b style="color:#fff">重砲模組</b> — 傷害 +25%，但射速 −10%（取捨型，最多 3 層）</li>
+        <li><b style="color:#fff">貫穿彈頭</b> — 穿透 +1，且每穿過一隻敵人子彈傷害 +10%（越貫越痛）</li>
         <li><b style="color:#fff">彈跳彈</b> — 子彈命中後彈跳到鄰近敵人（可疊加）</li>
       </ul></div>
       <div class="tile"><ul>
@@ -813,6 +821,11 @@
         <li><b style="color:#fff">冰凍彈</b> — 命中減速敵人</li>
         <li><b style="color:#fff">燃燒彈</b> — 命中持續燃燒傷害</li>
         <li><b style="color:#fff">爆裂彈</b> — 命中小範圍爆炸</li>
+        <li><b style="color:#fff">緩速力場</b> — 你周圍的力場持續減速靠近的敵人（與冰凍彈的命中減速不同，是常駐光環）</li>
+        <li><b style="color:#fff">凍結協議</b> — 命中機率把敵人整隻凍結定身（與冰凍彈的減速不同，是完全停止）</li>
+        <li><b style="color:#fff">擊退脈衝</b> — 命中把敵人往後推，菁英／Boss 推不動太多</li>
+        <li><b style="color:#fff">震波核心</b> — 每 5 秒自動釋放一圈震波，範圍傷害＋擊退周圍敵人</li>
+        <li><b style="color:#fff">殉爆模組</b> — 敵人被擊殺時引發爆炸，波及旁邊的敵人（與爆裂彈的命中爆炸不同，是擊殺觸發）</li>
       </ul></div>
       <div class="tile"><ul>
         <li><b style="color:#fff">雙重衝刺</b> — 衝刺改為兩段充能，可連衝兩次、逐段回復</li>
@@ -864,6 +877,13 @@
     <p class="sub">無盡模式專屬：結算時輸入暱稱上傳成績，全班共用同一個榜單，挑戰模式不列入。每台裝置有自己的 playerId；成就、Code 幣與本機最佳都存在各自裝置上，同學之間互不影響。</p>
     <div class="lbbox">
       <div class="lbtop"><span id="lbStatus">排行榜</span><button class="tbtn" id="lbRefreshBtn">↻ 重新整理</button></div>
+      <div class="lbnick">
+        <label for="lbNickInputAch">你的暱稱</label>
+        <input id="lbNickInputAch" type="text" maxlength="16" autocomplete="off" placeholder="先設好暱稱，無盡結算會自動帶入">
+        <button class="tbtn" id="lbNickSaveBtn" type="button">儲存暱稱</button>
+        <span id="lbNickMsg" class="lbnickmsg"></span>
+      </div>
+      <p class="lbnote" style="font-size:12px;color:var(--muted);line-height:1.65;margin:2px 0 8px">暱稱存在這台裝置上，和無盡結算的上傳暱稱共用同一個。只有無盡模式的分數會上傳排行榜；成就、圖鑑、Code 幣與造型都是你個人的紀錄。</p>
       <div id="lbList" class="lblist"></div>
     </div>
     <h2>成就清單</h2>
@@ -2179,7 +2199,8 @@ function newGame(){
     core:{x:W/2,y:H/2,r:34,hp:200,maxhp:200,vx:0,vy:0,pushT:0},
     eliteIdx:0,
     player:{x:W/2,y:H/2+110,r:15,hp:100,maxhp:100,shield:30,shieldMax:30,speed:265,fireCd:0,inv:0,dashCd:0,dashT:0,dashCharges:1,dashMaxCharges:1,angle:-Math.PI/2},
-    up:{fireRate:5.2,dmg:12,proj:1,chain:0,crit:0.05,magnet:70,homing:0,pierce:0,bounce:0,blade:0,drone:0,revive:0,critDmg:2,vampire:0,coinDouble:0,freeze:0,burn:0,explosive:0,dashCdMul:1,dashGhost:0,shieldRegen:0,coreRegen:0,rerollCharges:0,giant:0,magnetField:0,comboMul:1},
+    up:{fireRate:5.2,dmg:12,proj:1,chain:0,crit:0.05,magnet:70,homing:0,pierce:0,bounce:0,blade:0,drone:0,revive:0,critDmg:2,vampire:0,coinDouble:0,freeze:0,burn:0,explosive:0,dashCdMul:1,dashGhost:0,shieldRegen:0,coreRegen:0,rerollCharges:0,giant:0,magnetField:0,comboMul:1,slowAura:0,frost:0,knock:0,pierceAmp:0,shockwave:0,deathBoom:0},
+    shockT:0,shockRings:[],
     enemies:[],bullets:[],ebullets:[],coins:[],supplies:[],parts:[],texts:[],lightning:[],ghosts:[],
     spawnQueue:[],spawnT:0,pendingSpawns:[],waveActive:false,waveHurt:false,boss:null,
     diff:D
@@ -2445,7 +2466,7 @@ function spawnEnemy(type,optX,optY,fromQueue){
      spd:base.spd*(0.92+Math.random()*0.16)*D.spdMul*spdGrowth,r:base.r,score:base.score,dmg:base.dmg*D.dmgMul,
      coreDmg:base.coreDmg,color:base.color,shootT:1.5+Math.random()*1.5,hitT:0,wob:Math.random()*6.28,
      radialT:3,summonT:5,chargeT:6,charging:0,ang:0,teleT:2.6+Math.random()*1.4,charge:0,chargeCd:1.2,
-     disguised:false,lungeT:0,lungeDash:0,trail:[],segHp:0,segN:1,segPts:[],bladeCd:0,phase:1,enraged:false,slowT:0,burnT:0,burnDps:0,ghostCd:0,age:0,ghostOut:false,teleCd:0,revived:false,partner:null,stolen:0,stealCd:0,shockT:3.4,shockR:-1,shockHit:false,hookT:1.6+Math.random()*1.6,hookCharge:0,stackH:5,chainCd:0,chainT:0,loopBurstT:5+Math.random()*3,burstT:0,infectT:0,biteT:1.2,biteCharge:0,blinkT:6.5,driftDir:1,coreCd:0,stunT:0};
+     disguised:false,lungeT:0,lungeDash:0,trail:[],segHp:0,segN:1,segPts:[],bladeCd:0,phase:1,enraged:false,slowT:0,burnT:0,burnDps:0,ghostCd:0,age:0,ghostOut:false,teleCd:0,revived:false,partner:null,stolen:0,stealCd:0,shockT:3.4,shockR:-1,shockHit:false,hookT:1.6+Math.random()*1.6,hookCharge:0,stackH:5,chainCd:0,chainT:0,loopBurstT:5+Math.random()*3,burstT:0,infectT:0,biteT:1.2,biteCharge:0,blinkT:6.5,driftDir:1,coreCd:0,stunT:0,frozenT:0};
   if(type==='trojan'){
     /* position already chosen by interiorSpawnPos()/queueSpawn with the
        core safe-distance rule — never materialise next to the Core */
@@ -2670,6 +2691,11 @@ function killEnemy(e,idx){
   }
   if(e.type==='phantom')return;
   G.enemies.splice(idx,1);
+  if(G.up.deathBoom>0){
+    var dbR=64,dbD=G.up.dmg*0.55*G.up.deathBoom;
+    burst(e.x,e.y,'#fb923c',14,215);
+    G.enemies.forEach(function(o){if(Math.hypot(o.x-e.x,o.y-e.y)<dbR+o.r){o.hp-=dbD;o.hitT=0.09;}});
+  }
   if(e.partner){var pi=G.enemies.indexOf(e.partner);if(pi>=0&&(e.type==='offbyone'||e.partner.type==='phantom'))G.enemies.splice(pi,1);e.partner.partner=null;e.partner=null;}
   if(e.type==='virus'){G.enemies.forEach(function(o){if(Math.hypot(o.x-e.x,o.y-e.y)<120&&(o.type==='bug'||o.type==='spam'||o.type==='shard')){o.infectT=3;burst(o.x,o.y,'#a78bfa',4,90);}});}
   if(e.type==='segfault'){for(var sf=0;sf<2+Math.floor(Math.random()*2);sf++){var shd=spawnEnemy('shard',e.x+(Math.random()-0.5)*36,e.y+(Math.random()-0.5)*36);shd.graceT=0.2;shd.graceMax=0.2;}}
@@ -2745,14 +2771,14 @@ function tryDash(){
 }
 
 /* ---------- upgrades (30) ---------- */
-var UP_RAR={blade:1,homing:1,proj:1,giant:1,chain:1,drone:2,revive:2};
+var UP_RAR={blade:1,homing:1,proj:1,giant:1,chain:1,drone:2,revive:2,heavy:1,frostp:1,pierceamp:1,deathboom:1,shockw:2};
 var UP_POOL=[
   {id:'fire',name:'超頻射速',desc:'射速 +22%，火力壓制再升級。',can:function(){return true;},apply:function(){G.up.fireRate*=1.22;}},
   {id:'dmg',name:'增壓彈頭',desc:'子彈傷害 +30%。',can:function(){return true;},apply:function(){G.up.dmg*=1.3;}},
   {id:'proj',name:'分裂彈',desc:'每次射擊 +1 顆子彈（散射），清場神器。',can:function(){return G.up.proj<5;},apply:function(){G.up.proj++;}},
   {id:'chain',name:'閃電鏈',desc:'命中時電弧跳向附近敵人，造成 60% 傷害。（可疊加跳躍數）',can:function(){return true;},apply:function(){G.up.chain++;}},
   {id:'crit',name:'暴擊晶片',desc:'暴擊率 +12%，暴擊造成 2 倍傷害。',can:function(){return G.up.crit<0.75;},apply:function(){G.up.crit+=0.12;}},
-  {id:'homing',name:'追蹤導彈',desc:'34% 子彈改為追蹤導彈，自動咬住最近的敵人。（可疊加至 100%）',can:function(){return G.up.homing<1;},apply:function(){G.up.homing=Math.min(1,G.up.homing+0.34);}},
+  {id:'homing',name:'追蹤彈頭',desc:'34% 子彈變成追蹤彈：飛行中會自己轉向、咬住最近的敵人；疊加後比例更高、轉向更快更準。（可疊加至 100%）',can:function(){return G.up.homing<1;},apply:function(){G.up.homing=Math.min(1,G.up.homing+0.34);}},
   {id:'pierce',name:'穿透彈',desc:'子彈穿透 +1 名敵人，排隊的敵人一起打穿。',can:function(){return G.up.pierce<3;},apply:function(){G.up.pierce++;}},
   {id:'bounce',name:'彈跳彈',desc:'子彈命中後彈跳到鄰近敵人，傷害遞減。（可疊加次數）',can:function(){return G.up.bounce<3;},apply:function(){G.up.bounce++;}},
   {id:'blade',name:'環繞刃',desc:'一道旋轉光刃環繞你，自動傷害靠近的敵人。（最多 2 把）',can:function(){return G.up.blade<2;},apply:function(){G.up.blade++;}},
@@ -2776,7 +2802,15 @@ var UP_POOL=[
   {id:'coreregen',name:'核心修復',desc:'每波結束 Core 自動回復 30 血，疊加提高回復量。',can:function(){return (upLv.coreregen||0)<3;},apply:function(){G.up.coreRegen++;}},
   {id:'reroll',name:'幸運重抽',desc:'獲得 1 次重抽機會：升級時可重抽一次選項。',can:function(){return true;},apply:function(){G.up.rerollCharges++;}},
   {id:'giant',name:'巨型彈頭',desc:'子彈變大、傷害 +25%，射速微降 8%。',can:function(){return (upLv.giant||0)<3;},apply:function(){G.up.giant++;G.up.dmg*=1.25;G.up.fireRate*=0.92;}},
-  {id:'comboext',name:'連擊延長',desc:'Combo 保持時間 +50%，更容易累積連擊與 Fever。',can:function(){return (upLv.comboext||0)<2;},apply:function(){G.up.comboMul*=1.5;}}
+  {id:'comboext',name:'連擊延長',desc:'Combo 保持時間 +50%，更容易累積連擊與 Fever。',can:function(){return (upLv.comboext||0)<2;},apply:function(){G.up.comboMul*=1.5;}},
+  {id:'coreoc',name:'核心超頻',desc:'基礎傷害 +4（固定值加成，不被百分比稀釋）。（可疊加）',can:function(){return (upLv.coreoc||0)<8;},apply:function(){G.up.dmg+=4;}},
+  {id:'heavy',name:'重砲模組',desc:'傷害 +25%，但射速 −10%：慢工出重砲的取捨型強化。',can:function(){return (upLv.heavy||0)<3;},apply:function(){G.up.dmg*=1.25;G.up.fireRate*=0.90;}},
+  {id:'pierceamp',name:'貫穿彈頭',desc:'子彈穿透 +1 名敵人，且每穿過一隻、後續傷害 +10%——越貫越痛（與穿透彈的單純 +1 不同）。',can:function(){return (upLv.pierceamp||0)<3;},apply:function(){G.up.pierce++;G.up.pierceAmp++;}},
+  {id:'slowfield',name:'緩速力場',desc:'你周圍張開常駐力場，靠近的敵人持續被減速（光環型控制，與冰凍彈的命中減速不同）。疊加減速更強。',can:function(){return (upLv.slowfield||0)<3;},apply:function(){G.up.slowAura++;}},
+  {id:'frostp',name:'凍結協議',desc:'命中時有機率把敵人整隻凍結定身 0.7 秒（完全停止，與冰凍彈的減速不同）。疊加提高機率。',can:function(){return (upLv.frostp||0)<3;},apply:function(){G.up.frost++;}},
+  {id:'knock',name:'擊退脈衝',desc:'子彈命中把敵人往射擊方向推開一段距離，菁英與 Boss 只會被推一點點。疊加推得更遠。',can:function(){return (upLv.knock||0)<3;},apply:function(){G.up.knock++;}},
+  {id:'shockw',name:'震波核心',desc:'每 5 秒自動釋放一圈震波：範圍傷害並擊退你周圍的敵人。疊加範圍與傷害提升。',can:function(){return (upLv.shockw||0)<2;},apply:function(){G.up.shockwave++;}},
+  {id:'deathboom',name:'殉爆模組',desc:'敵人被擊殺時引發爆炸，波及旁邊的敵人（擊殺觸發，與爆裂彈的命中爆炸不同）。疊加提高爆炸傷害。',can:function(){return (upLv.deathboom||0)<3;},apply:function(){G.up.deathBoom++;}}
 ];
 var upLv={};
 function showUpgrades(){
@@ -2899,6 +2933,8 @@ function renderPauseBuffs(){
     '<span><span class="fk">傷害</span><b>'+n1(u.dmg)+'</b></span>'+
     '<span><span class="fk">射速</span><b>'+n1(u.fireRate)+' /s</b></span>'+
     '<span><span class="fk">子彈數</span><b>'+u.proj+'</b></span>'+
+    '<span><span class="fk">穿透</span><b>'+u.pierce+'</b></span>'+
+    '<span><span class="fk">追蹤彈</span><b>'+Math.round(u.homing*100)+'%</b></span>'+
     '<span><span class="fk">暴擊</span><b>'+Math.round(u.crit*100)+'% ×'+n1(u.critDmg)+'</b></span>'+
     '<span><span class="fk">移速</span><b>'+Math.round(p.speed)+'</b></span>'+
     '<span><span class="fk">磁鐵範圍</span><b>'+Math.round(u.magnet)+'</b></span>'+
@@ -3107,6 +3143,20 @@ function update(dt){
     }
   }
 
+  /* shockwave core (震波核心): periodic AoE nova around the player —
+     area damage + knockback, ring visual lives in G.shockRings */
+  if(G.up.shockwave>0){
+    G.shockT-=dt;
+    if(G.shockT<=0){
+      G.shockT=5;
+      var swR=120+G.up.shockwave*25,swD=G.up.dmg*0.8*G.up.shockwave;
+      G.shockRings.push({x:p.x,y:p.y,r:20,maxR:swR,life:0.35,max:0.35});
+      G.enemies.forEach(function(en){if(en.type==='phantom'||en.ghostOut)return;var d=Math.hypot(en.x-p.x,en.y-p.y);if(d<swR+en.r){en.hp-=swD;en.hitT=0.09;var ka=Math.atan2(en.y-p.y,en.x-p.x),kp=(en.type==='elite'||en.type==='boss')?6:26;en.x+=Math.cos(ka)*kp;en.y+=Math.sin(ka)*kp;}});
+      burst(p.x,p.y,'#67e8f9',16,220);sfx.hit();
+    }
+  }
+  for(var swI=G.shockRings.length-1;swI>=0;swI--){var sr0=G.shockRings[swI];sr0.life-=dt;sr0.r+=(sr0.maxR-sr0.r)*Math.min(1,dt*9);if(sr0.life<=0)G.shockRings.splice(swI,1);}
+
   /* spawning: each queued enemy first shows a 0.6s warning marker at a
      core-safe position, then materialises with a 0.4s core-damage grace */
   if(G.spawnQueue.length){
@@ -3134,6 +3184,7 @@ function update(dt){
     if(e.chainT>0)e.chainT-=dt;
     if(e.coreCd>0)e.coreCd-=dt;
     if(e.stunT>0)e.stunT-=dt;
+    if(e.frozenT>0)e.frozenT-=dt;
     if(e.infectT>0)e.infectT-=dt;
     if(e.type==='ghost404'){var gcyc=(G.time+e.wob)%3.4;e.ghostOut=gcyc>2.2;}
     if(e.type==='cache'){
@@ -3176,6 +3227,8 @@ function update(dt){
     var vx=dx/dd,vy=dy/dd;
     var spdMul=1;
     if(e.slowT>0)spdMul*=Math.max(0.35,1-0.22*(G.up.freeze||1));
+    if(G.up.slowAura>0&&Math.hypot(p.x-e.x,p.y-e.y)<135)spdMul*=Math.max(0.4,1-0.2*G.up.slowAura);
+    if(e.frozenT>0)spdMul=0;
     if(e.type==='bug'){
       var perp=Math.sin(G.time*6+e.wob)*0.85;
       var nvx=vx+(-vy)*perp,nvy=vy+(vx)*perp;
@@ -3378,7 +3431,8 @@ function update(dt){
       if(hn){
         var curA=Math.atan2(b.vy,b.vx),wantA=Math.atan2(hn.y-b.y,hn.x-b.x);
         var diff=wantA-curA;while(diff>Math.PI)diff-=6.283;while(diff<-Math.PI)diff+=6.283;
-        var turn=6*dt,nA=curA+Math.max(-turn,Math.min(turn,diff));
+        /* 追蹤彈頭: the BULLET steers in flight; more stacks = faster turn */
+        var turn=(3.5+((upLv.homing||1))*2.4)*dt,nA=curA+Math.max(-turn,Math.min(turn,diff));
         var bspd=Math.hypot(b.vx,b.vy);b.vx=Math.cos(nA)*bspd;b.vy=Math.sin(nA)*bspd;
       }
     }
@@ -3405,6 +3459,8 @@ function update(dt){
           burst(en.x,en.y,'#e9d5ff',10,150);floatText(en.x,en.y-en.r-8,'?','#e9d5ff');
         }
         if(G.up.freeze>0){en.slowT=0.9+G.up.freeze*0.35;}
+        if(G.up.frost>0&&en.type!=='boss'&&Math.random()<0.07*G.up.frost){en.frozenT=Math.max(en.frozenT||0,0.7);burst(en.x,en.y,'#a5f3fc',7,120);floatText(en.x,en.y-en.r-20,'❄ 凍結','#a5f3fc');}
+        if(G.up.knock>0){var kbA9=Math.atan2(b.vy,b.vx),kbS9=(en.type==='elite'||en.type==='boss')?2.5:7*G.up.knock;en.x+=Math.cos(kbA9)*kbS9;en.y+=Math.sin(kbA9)*kbS9;}
         if(G.up.burn>0){en.burnT=2.2;en.burnDps=G.up.dmg*0.28*G.up.burn;}
         if(G.up.explosive>0){
           var exR=52+G.up.explosive*14,exD=dmg*0.38*G.up.explosive;
@@ -3426,7 +3482,7 @@ function update(dt){
         }
         if(en.hp<=0)killEnemy(en,ej);
         b.hitSet.push(en);
-        if(b.pierce>0){b.pierce--;}
+        if(b.pierce>0){b.pierce--;if(G.up.pierceAmp>0)b.dmg*=1+0.10*G.up.pierceAmp;}
         else if(b.bounces>0){
           var bn=null,bnd=240;
           G.enemies.forEach(function(o){if(b.hitSet.indexOf(o)>=0)return;var d=Math.hypot(o.x-b.x,o.y-b.y);if(d<bnd){bnd=d;bn=o;}});
@@ -3604,6 +3660,8 @@ function drawEnemy(e){
     ctx.save();ctx.strokeStyle='rgba(253,224,71,'+Math.min(1,e.chainT)+')';ctx.lineWidth=2.6;ctx.setLineDash([7,5]);
     ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(G.player.x,G.player.y);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
   if(e.slowT>0){ctx.fillStyle='#a5f3fc';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('SLOW',e.x+e.r+10,e.y-e.r);}
+  if(e.frozenT>0){ctx.fillStyle='#cffafe';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('❄ FROZEN',e.x,e.y-vr-26);
+    ctx.save();ctx.strokeStyle='rgba(165,243,252,0.75)';ctx.lineWidth=2;ctx.strokeRect(e.x-vr-3,e.y-vr-3,(vr+3)*2,(vr+3)*2);ctx.restore();}
   if(e.burnT>0){ctx.fillStyle='#fb923c';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('BURN',e.x-e.r-10,e.y-e.r);}
   if(e.stunT>0){ctx.fillStyle='#fda4af';ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.fillText('✦ STAGGER ✦',e.x,e.y-vr-24);}
   if(e.hp<e.maxhp&&!(e.type==='trojan'&&e.disguised)&&e.type!=='phantom'){
@@ -3637,6 +3695,12 @@ function draw(){
   ctx.restore();
   /* magnet ring */
   ctx.strokeStyle='rgba(251,191,36,0.10)';ctx.beginPath();ctx.arc(p.x,p.y,G.up.magnet,0,6.29);ctx.stroke();
+  /* slow-field aura (緩速力場): constant ring showing the control zone */
+  if(G.up.slowAura>0){ctx.fillStyle='rgba(103,232,249,0.05)';ctx.beginPath();ctx.arc(p.x,p.y,135,0,6.29);ctx.fill();
+    ctx.strokeStyle='rgba(103,232,249,'+(0.20+0.08*Math.sin(t*3))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,135,0,6.29);ctx.stroke();}
+  /* shockwave rings (震波核心) */
+  if(G.shockRings)G.shockRings.forEach(function(sr){ctx.save();ctx.globalAlpha=Math.max(0,sr.life/sr.max)*0.85;ctx.strokeStyle='#67e8f9';ctx.lineWidth=4;ctx.shadowColor='#22d3ee';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(sr.x,sr.y,sr.r,0,6.29);ctx.stroke();ctx.restore();});
+  ctx.globalAlpha=1;
   /* coins */
   G.coins.forEach(function(cn){drawCoinShape(ctx,cn.x,cn.y,cn.r);});
   if(G.supplies)G.supplies.forEach(function(sp){drawSupply(ctx,sp,t);});
@@ -4122,6 +4186,7 @@ function uploadLbScore(){
       inp=document.getElementById('lbNickInput');
   var nick=(inp?inp.value:'').trim().slice(0,16);
   store.set('lbNick',nick);
+  var achInp2=document.getElementById('lbNickInputAch');if(achInp2)achInp2.value=nick;
   lbState.uploading=true;
   if(btn){btn.disabled=true;btn.textContent='上傳中…';}
   if(msg)msg.textContent='正在上傳…';
@@ -4147,6 +4212,17 @@ function uploadLbScore(){
 (function initLeaderboard(){
   var ub=document.getElementById('lbUploadBtn');if(ub)ub.addEventListener('click',uploadLbScore);
   var rb=document.getElementById('lbRefreshBtn');if(rb)rb.addEventListener('click',function(){loadLeaderboard();});
+  /* achievements-page nickname: set it BEFORE a run; it is the SAME
+     stored nickname the endless settlement form pre-fills and uploads */
+  var achInp=document.getElementById('lbNickInputAch'),achBtn=document.getElementById('lbNickSaveBtn'),achMsg=document.getElementById('lbNickMsg');
+  if(achInp)achInp.value=store.get('lbNick','');
+  if(achBtn)achBtn.addEventListener('click',function(){
+    var v=(achInp?achInp.value:'').trim().slice(0,16);
+    store.set('lbNick',v);
+    var endInp=document.getElementById('lbNickInput');if(endInp)endInp.value=v;
+    if(achMsg)achMsg.textContent=v?('已儲存：'+v):'已清除暱稱';
+    toast(v?('暱稱已儲存 — '+v):'暱稱已清除');sfx.up();
+  });
   lbPlayerId();
   loadLeaderboard();
 })();
