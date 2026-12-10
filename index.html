@@ -165,7 +165,7 @@
     .stagebtns button{width:38px;height:38px;min-height:38px}
     .wrap{padding:0 12px 32px}
     .tabs{gap:0}
-    .tabbtn{font-size:14px;padding:12px 10px 10px;min-height:48px;flex:1}
+    .tabbtn{font-size:13px;padding:12px 2px 10px;min-height:48px;flex:1;letter-spacing:0;white-space:nowrap}
     .tabbtn.on::after{left:8px;right:8px}
     .hero{padding:8px 0 7px;gap:10px}
     /* narrow screens: the kick line takes its own full row under the
@@ -613,6 +613,7 @@
     <button class="tabbtn on" data-view="how">玩法說明</button>
     <button class="tabbtn" data-view="game">遊戲</button>
     <button class="tabbtn" data-view="shop">商店</button>
+    <button class="tabbtn" data-view="codex">圖鑑</button>
     <button class="tabbtn" data-view="ach">成就</button>
   </nav>
 
@@ -809,9 +810,8 @@
 
   <section class="blk">
     <h2>敵人圖鑑</h2>
-    <p class="sub">圖鑑收集：還沒遇過的敵人只會顯示剪影與「？？？」；在遊戲中實際遭遇後才會解鎖名稱、說明與演示動圖。全 22 種敵人各有與名字相符的專屬行為——光看牠怎麼動，就能猜到牠叫什麼。</p>
-    <p class="sub" id="codexProgress" style="font-weight:800;color:var(--magenta2);font-family:var(--mono)">圖鑑收集 0 / 22</p>
-    <div class="codexgrid" id="codexGrid"></div>
+    <p class="sub">全 22 種敵人的圖鑑已獨立成一個頁籤：還沒遇過的敵人只會顯示剪影與「？？？」，在遊戲中實際遭遇後才會在圖鑑頁解鎖名稱、說明與演示動圖。</p>
+    <p style="margin:10px 0 2px"><button class="bigbtn ghost" id="codexBtn" type="button">查看敵人圖鑑 →</button></p>
     <div class="grid2" style="margin-top:8px">
       <div class="tile"><h3>金幣與 Combo</h3><p>擊殺掉落金幣（局內貨幣），走過去自動拾取換分數。2 秒內連續擊殺累積 Combo，加成計分並累積 Fever 計量。</p></div>
       <div class="tile"><h3>Code 幣</h3><p>跨局累積的貨幣，結算時依分數與通關表現發放，去「商店」分頁兌換遊標、子彈與 Core 造型。</p></div>
@@ -872,6 +872,15 @@
   <div class="playcta" style="margin-top:28px"><button class="bigbtn playNowBtn" type="button">▶ 開始遊玩</button></div>
 
   </div><!-- /view-how -->
+
+  <!-- ============ VIEW: CODEX ============ -->
+  <div class="view" id="view-codex">
+  <div class="viewhead"><h2>敵人圖鑑</h2><p>還沒遇過的敵人只會顯示剪影與「？？？」；在遊戲中實際遭遇後才會解鎖名稱、說明與演示動圖。全 22 種敵人各有與名字相符的專屬行為——光看牠怎麼動，就能猜到牠叫什麼。</p></div>
+  <section class="blk" style="margin-top:14px">
+    <p class="sub" id="codexProgress" style="font-weight:800;color:var(--magenta2);font-family:var(--mono)">圖鑑收集 0 / 22</p>
+    <div class="codexgrid" id="codexGrid"></div>
+  </section>
+  </div><!-- /view-codex -->
 
   <!-- ============ VIEW: SHOP ============ -->
   <div class="view" id="view-shop">
@@ -1547,7 +1556,13 @@ function paintEnemy(g,type,x,y,r,t,o){
       g.fillStyle=C('#94a3b8');g.fillRect(-r*0.09,-r*1.18,r*0.18,r*0.24);circ(0,-r*1.2,r*0.13,C('#64748b'));
       if(Math.sin(t*2.2+seed)>0.6){g.fillStyle='rgba(233,213,255,0.8)';g.font='bold '+(r*0.4)+'px sans-serif';g.textAlign='center';g.fillText('💨',r*0.2,-r*1.35);}
       g.fillStyle='rgba(192,132,252,0.85)';for(var dr=0;dr<3;dr++){var drp=((t*0.8+seed+dr*0.37)%1);circ(-r*0.5+dr*r*0.5,r*0.95+drp*r*0.4,r*0.09*(1-drp)+0.02,'rgba(192,132,252,0.7)');}
-      g.fillStyle='#e9d5ff';g.font='bold '+(r*0.34)+'px monospace';g.textAlign='center';g.fillText('LEAK +'+Math.round(Math.min(55,(o.age||0)*2.8))+'%',0,-r*1.5);
+      /* LEAK % = progress toward the growth cap: the growth fraction
+         min(0.55, age*0.028) is the SAME value that scales this body
+         (grow above), slows it (update) and raises its Core damage, so
+         the readout now runs 0% → 100% and hits 100% exactly when the
+         leak is fully inflated (it used to print the raw +55% size
+         bonus, which is why it appeared to "stop" at 55) */
+      g.fillStyle='#e9d5ff';g.font='bold '+(r*0.34)+'px monospace';g.textAlign='center';g.fillText('LEAK '+Math.round(Math.min(0.55,(o.age||0)*0.028)/0.55*100)+'%',0,-r*1.5);
     }else if(ek==='loop'){
       var burst=o.burst?1.7:1;g.rotate(t*(o.burst?2.6:1.1)*burst*0.6+seed);
       g.save();g.shadowColor='#22d3ee';g.shadowBlur=16;
@@ -1638,7 +1653,12 @@ function drawDemoEnemy(g,key,t,W2,H2){
   for(var gx=0;gx<=W2;gx+=32){g.beginPath();g.moveTo(gx,0);g.lineTo(gx,H2);g.stroke();}
   for(var gy=0;gy<=H2;gy+=32){g.beginPath();g.moveTo(0,gy);g.lineTo(W2,gy);g.stroke();}
   function cap(txt){g.fillStyle='#9aa6d6';g.font='12px sans-serif';g.textAlign='left';g.fillText(txt,14,168);}
-  function P(type,x,y,r,o){o=o||{};o.seed=(o.seed==null?1.3:o.seed);paintEnemy(g,type,x,y,r,t,o);}
+  function P(type,x,y,r,o){o=o||{};o.seed=(o.seed==null?1.3:o.seed);
+    /* codex keys are 'elite_memory' etc., but paintEnemy's branch is the
+       single type 'elite' + o.ek — without this mapping every elite demo
+       fell through all branches and drew only its ground shadow */
+    if(type.indexOf('elite_')===0)type='elite';
+    paintEnemy(g,type,x,y,r,t,o);}
   if(key==='bug'){
     demoCoreDot(g,268,90);
     var bx=30+((t*55)%210);P('bug',bx,cy+Math.sin(t*7)*26,15,{ang:Math.PI/2});
@@ -1725,7 +1745,7 @@ function drawDemoEnemy(g,key,t,W2,H2){
     cap('雙頭輪流噬咬 · 過半互相拉扯');
   }else if(key==='elite_memory'){
     demoCoreDot(g,276,90);
-    var ageD=(t%7);P('elite_memory',96+ageD*8,cy,36,{ek:'memory',age:ageD*1.6});
+    var ageD=(t%7);P('elite_memory',96+ageD*8,cy,36,{ek:'memory',age:ageD*2.9});
     cap('存活越久越膨脹 · 撞核心越痛');
   }else if(key==='elite_loop'){
     demoPlayerDot(g,cx,cy);
@@ -1769,7 +1789,8 @@ function drawCodexDemos(){
 function startCodex(){stopCodex();codexTimer=setInterval(function(){codexTime+=0.06;drawCodexDemos();},60);}
 function stopCodex(){if(codexTimer){clearInterval(codexTimer);codexTimer=null;}}
 renderCodex();
-startCodex(); /* 玩法說明 is the default landing view, so its demos run from load */
+/* codex demos animate only while the 圖鑑 tab is active — switchView
+   starts/stops the timer; this initial render just paints one frame */
 
 /* ---------- toast ---------- */
 var toastEl=document.getElementById('toast'),toastT=null;
@@ -4325,21 +4346,22 @@ function switchView(name){
   if(name===currentView)return;
   if(currentView==='game'&&name!=='game'&&G&&G.state==='playing'){togglePause();}
   if(currentView==='shop'&&name!=='shop')stopShopPreview();
-  if(currentView==='how'&&name!=='how')stopCodex();
+  if(currentView==='codex'&&name!=='codex')stopCodex();
   currentView=name;
   document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-view')===name);});
   document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id==='view-'+name);});
   window.scrollTo({top:0,behavior:'smooth'});
   syncWrap();
   if(name==='shop'){renderShop();startShopPreview();}
-  if(name==='how'){renderCodex();startCodex();}
+  if(name==='codex'){renderCodex();startCodex();}
   if(name==='game'){fitWorld();refit();}
   if(name==='ach'){loadLeaderboard();}
 }
 document.querySelectorAll('.tabbtn').forEach(function(b){
   b.addEventListener('click',function(){switchView(b.getAttribute('data-view'));});
 });
-document.getElementById('howBtn').addEventListener('click',function(){switchView('how');});
+document.getElementById('howBtn').addEventListener('click',function(){switchView('codex');});
+document.getElementById('codexBtn').addEventListener('click',function(){switchView('codex');});
 /* 玩法說明 is the landing view: its 開始遊玩 buttons (top + bottom)
    switch to the game tab only — the player still picks mode /
    difficulty there and presses 開始守衛 to actually start */
