@@ -4365,7 +4365,7 @@ function loadLeaderboard(force){
   var seq=++lbState.seq;
   lbState.loading=true;
   if(status)status.textContent='載入中…';
-  lbReq('GET','/leaderboard?sort=score&limit=10').then(function(res){
+  lbReq('GET','/games/'+encodeURIComponent(LB_GAME_ID)+'/scoreboards/all-time?limit=10').then(function(res){
     if(seq!==lbState.seq)return;
     lbState.loading=false;
     if(!res||!res.ok){
