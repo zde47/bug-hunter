@@ -18,7 +18,20 @@
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans TC",system-ui,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   button,select{font-family:inherit;min-height:44px}
-  .wrap{max-width:1060px;margin:0 auto;padding:14px 14px 40px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 14px 40px}
+  /* top nav tabs - sticky */
+  .tabs{position:sticky;top:0;z-index:40;display:flex;gap:8px;background:rgba(7,10,24,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:12px 0 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+  .tabbtn{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;padding:11px 8px;font-weight:800;font-size:15px;cursor:pointer;min-height:48px;transition:background .15s,color .15s,border-color .15s}
+  .tabbtn.on{background:var(--cyan);color:#06202a;border-color:var(--cyan)}
+  .tabbtn:active{transform:scale(.98)}
+  .view{display:none}
+  .view.active{display:block}
+  .viewhead{padding:14px 2px 4px}
+  .viewhead h2{margin:0;font-size:24px;font-weight:900}
+  .viewhead p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
+  .bestcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;margin-bottom:14px}
+  .bestcard .lab{font-size:11px;color:var(--muted);letter-spacing:.15em;font-family:"JetBrains Mono",monospace}
+  .bestcard .val{font-size:36px;font-weight:800;color:var(--amber);font-family:"JetBrains Mono",monospace;line-height:1.2}
   /* header */
   .hero{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;padding:10px 2px 12px}
   .hero h1{margin:0;font-size:clamp(26px,5vw,42px);font-weight:900;letter-spacing:.02em;line-height:1.1}
@@ -41,7 +54,9 @@
   .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
   @media(max-width:640px){
     .hud{grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
-    .wrap{padding:10px 10px 32px}
+    .wrap{padding:0 10px 32px}
+    .tabs{gap:6px;padding:10px 0 8px}
+    .tabbtn{font-size:14px;padding:10px 4px;min-height:48px}
     .hero{gap:8px;padding:6px 0 8px}
     .hero p{font-size:13px;line-height:1.55}
     .bestbox .val{font-size:22px}
@@ -128,12 +143,19 @@
 <body>
 <div class="wrap">
 
+  <nav class="tabs" aria-label="主導覽">
+    <button class="tabbtn on" data-view="game">🎮 遊戲</button>
+    <button class="tabbtn" data-view="how">📖 玩法說明</button>
+    <button class="tabbtn" data-view="ach">🏆 成就</button>
+  </nav>
+
+  <!-- ============ VIEW: GAME ============ -->
+  <div class="view active" id="view-game">
   <div class="hero">
     <div>
       <h1><span class="en">BUG HUNTER</span><br>程式碼<span class="pink">守衛戰</span></h1>
-      <p>你是守護中央 <b style="color:var(--cyan)">Code Core</b> 的 AI 遊標。Bug、Virus、Syntax Error 正從四面八方湧入——移動、射擊、撿金幣、升級火力，撐過 10 波攻擊，擊潰最終 Boss「NULL_POINTER.exe」！</p>
+      <p>守住中央的 Code Core，撐過 10 波 Bug 大軍，擊潰最終 Boss！</p>
     </div>
-    <div class="bestbox"><div class="lab">BEST SCORE 最高分</div><div class="val" id="bestVal">0</div><div class="lab" id="bestWave">—</div></div>
   </div>
 
   <div class="toolbar">
@@ -209,10 +231,26 @@
       </div>
     </div>
   </div>
+  <footer style="margin-top:18px">Bug Hunter 程式碼守衛戰<br>操作小抄：WASD / 方向鍵移動 · 滑鼠瞄準自動射擊 · 空白鍵衝刺 · P 暫停 · 手機用虛擬搖桿</footer>
+  </div><!-- /view-game -->
+
+  <!-- ============ VIEW: HOW TO PLAY ============ -->
+  <div class="view" id="view-how">
+  <div class="viewhead"><h2>📖 玩法說明</h2><p>先看懂規則，再回遊戲開打——守住 Core，撐過 10 波就贏了。</p></div>
 
   <section class="blk">
-    <h2>📖 操作說明與敵人圖鑑</h2>
+    <h2>🎮 操作方式</h2>
     <p class="sub">規則很簡單：你和 Core 共存亡。敵人碰到 Core 會扣 Core 血、碰到你會扣你的血；你被擊中後有短暫無敵與護盾保護，善用衝刺穿過包圍網。</p>
+    <div class="grid2">
+      <div class="tile"><h3>💻 電腦</h3><ul><li><b style="color:#fff">WASD / 方向鍵</b> — 移動</li><li><b style="color:#fff">滑鼠</b> — 瞄準（自動射擊）</li><li><b style="color:#fff">空白鍵 / Shift</b> — 衝刺閃避</li><li><b style="color:#fff">P / Esc</b> — 暫停</li></ul></div>
+      <div class="tile"><h3>📱 手機</h3><ul><li><b style="color:#fff">左下虛擬搖桿</b> — 移動</li><li><b style="color:#fff">右下按鈕</b> — 衝刺</li><li>武器會<b style="color:#fff">自動鎖定</b>最近的敵人，你只要專心走位</li></ul></div>
+    </div>
+    <div class="tile" style="margin-top:10px"><h3>🎯 勝利與失敗</h3><p>敵人會直衝中央 Core——別讓 Core 血量歸零，你自己也不能倒下。每波結束可 3 選 1 強化，撐到第 10 波打倒 Boss「NULL_POINTER.exe」就獲勝！</p></div>
+  </section>
+
+  <section class="blk">
+    <h2>👾 敵人圖鑑</h2>
+    <p class="sub">每一種敵人都有不同的威脅方式，看懂它們才知道先打誰。</p>
     <div class="grid3">
       <div class="tile"><h3><span class="enemy-dot" style="background:#fb4d6d"></span>Bug 小蟲</h3><p>速度快、血量低，成群結隊衝向 Core。數量一多就會淹沒防線，優先用分裂彈與閃電鏈清場。</p></div>
       <div class="tile"><h3><span class="enemy-dot" style="background:#a78bfa"></span>Virus 坦克</h3><p>移動慢但血超厚，還會推擠其他敵人前進。需要持續火力與暴擊才能快速融化，第 5 波的菁英版更是硬到誇張。</p></div>
@@ -242,24 +280,19 @@
     </div>
   </section>
 
+  </div><!-- /view-how -->
+
+  <!-- ============ VIEW: ACHIEVEMENTS ============ -->
+  <div class="view" id="view-ach">
+  <div class="viewhead"><h2>🏆 成就</h2><p>你在守衛戰中的紀錄都在這裡。遊戲中達成就會即時跳出通知。</p></div>
   <section class="blk">
-    <h2>🏅 成就系統</h2>
-    <p class="sub">達成就會即時跳出通知，並記錄在這裡（有支援時會存進瀏覽器，下次打開還在）。</p>
+    <div class="bestcard"><div class="lab">BEST SCORE 最高分</div><div class="val" id="bestVal">0</div><div class="lab" id="bestWave">—</div></div>
+    <h2>🏅 成就牆</h2>
+    <p class="sub">已解鎖的成就會亮起來。還沒解鎖的，換個難度或流派再挑戰一次！</p>
     <div class="achgrid" id="achGrid"></div>
   </section>
+  </div><!-- /view-ach -->
 
-  <section class="blk">
-    <h2>🧭 這個專案是怎麼用 Vibe Coding 做成的</h2>
-    <p class="sub">課堂作業流程：提案 → 實作 → 驗證 → 佈署。全程「動口不動手」——用自然語言向 AI 描述需求、迭代調整，最後部署成公開連結，任何人點開就能玩。</p>
-    <div class="flow">
-      <div class="step"><div class="n">STEP 1</div><h3>💡 提案</h3><p>比較塔防、經營、解謎三種方向後，選定最切合程式課主題的「打 Bug 守衛戰」：主題即玩法，報告敘事最完整。</p></div>
-      <div class="step"><div class="n">STEP 2</div><h3>🛠️ 實作</h3><p>以 HTML Canvas + JavaScript 撰寫遊戲迴圈：敵人 AI、子彈物理、粒子特效、波次系統與 Roguelite 升級池，全在單一網頁完成。</p></div>
-      <div class="step"><div class="n">STEP 3</div><h3>✅ 驗證</h3><p>實測 10 波難度曲線、Boss 戰、手機觸控搖桿與鍵盤操作，調整敵人血量與掉落率，確保簡單好上手、地獄真的難。</p></div>
-      <div class="step"><div class="n">STEP 4</div><h3>🚀 佈署</h3><p>整個遊戲就是一個獨立的 HTML 檔案，可上傳到任何開放靜態主機（GitHub Pages、Netlify、Cloudflare Pages 等），有連結或 QR Code 就能玩——免安裝、免註冊、免登入任何帳號，方便課堂現場展示與同學互玩。</p></div>
-    </div>
-  </section>
-
-  <footer>Bug Hunter 程式碼守衛戰 · Vibe Coding 課堂專題<br>操作小抄：WASD/方向鍵移動 · 滑鼠瞄準自動射擊 · 空白鍵衝刺 · P 暫停 · 手機用虛擬搖桿</footer>
 </div>
 <div id="toast"></div>
 
@@ -273,6 +306,7 @@ var stage=document.getElementById('stage');
    stretched: portrait phones get a tall portrait battlefield instead
    of the landscape field squeezed into a narrow column. */
 function fitWorld(){
+  if(!stage.clientWidth)return;
   var w=stage.clientWidth||window.innerWidth||360;
   var portrait=window.innerHeight>=window.innerWidth;
   var targetH;
@@ -908,9 +942,23 @@ document.getElementById('soundBtn').addEventListener('click',function(){
 document.getElementById('pauseBtn').addEventListener('click',function(){if(G&&(G.state==='playing'||G.state==='paused'))togglePause();});
 document.getElementById('restartBtn').addEventListener('click',function(){startGame();toast('已重新開始！');});
 document.getElementById('startBtn').addEventListener('click',function(){startGame();});
+/* ---------- view switching ---------- */
+var currentView='game';
+function switchView(name){
+  if(name===currentView)return;
+  /* leaving the game mid-run: auto-pause, never auto-resume */
+  if(currentView==='game'&&name!=='game'&&G&&G.state==='playing'){togglePause();}
+  currentView=name;
+  document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-view')===name);});
+  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id==='view-'+name);});
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='game'&&G&&G.state==='idle'){setTimeout(function(){fitWorld();},30);}
+}
+document.querySelectorAll('.tabbtn').forEach(function(b){
+  b.addEventListener('click',function(){switchView(b.getAttribute('data-view'));});
+});
 document.getElementById('howBtn').addEventListener('click',function(){
-  window.scrollTo({top:document.querySelector('section.blk').offsetTop-10,behavior:'smooth'});
-  toast('看完圖鑑，捲回上方點「開始守衛」出擊！');
+  switchView('how');
 });
 document.getElementById('resumeBtn').addEventListener('click',togglePause);
 document.getElementById('pauseRestartBtn').addEventListener('click',function(){document.getElementById('ovPause').classList.remove('show');startGame();});
