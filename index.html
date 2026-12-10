@@ -81,6 +81,17 @@
   .pausevol .volctl input[type=range]{flex:1;width:auto}
   .pausetoggle{display:flex;gap:8px;margin-top:8px}
   .pausetoggle .tbtn{flex:1}
+  /* aim-mode picker (start card + pause menu): desktop defaults to AUTO
+     aim; mouse aim is the opt-in alternative, choice persists */
+  .aimpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .aimpick .aimlab{font-family:var(--mono);font-size:11px;color:var(--cyan);font-weight:700;letter-spacing:.18em;white-space:nowrap}
+  .aimpick .seg button{padding:7px 13px;font-size:13px;min-height:38px}
+  .aimpick .aimnote{flex:1 1 100%;font-size:12px;color:var(--muted);line-height:1.55}
+  @media (max-width:640px) and (orientation:portrait){
+    .wrap.prestart #ovStart .aimpick{margin-top:6px}
+    .wrap.prestart #ovStart .aimnote{display:none}
+    .wrap.prestart #ovStart .aimpick .seg button{padding:6px 9px;min-height:36px;font-size:12.5px}
+  }
   /* pause menu: this run's buff list + live attribute summary */
   .pausebuffs{margin-top:16px;text-align:left}
   .pausebuffs .pbhead{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase;margin-bottom:6px}
@@ -498,6 +509,37 @@
     #joyHint{left:14px;bottom:12px;width:40px;height:40px}
     #dashBtn{width:58px;height:58px;min-height:58px;right:18px;bottom:20px;font-size:13px}
   }
+  /* phone landscape IN-GAME: the HUD leaves the flow entirely and floats
+     as a translucent strip over the top edge of the battlefield, while
+     the stage is locked to the full dynamic viewport height (100dvh).
+     The browser toolbar can no longer steal a HUD row, so the
+     battlefield takes ~100% of the visible height (was ~70%). All HUD
+     segments shrink-to-fit on one nowrap line — DASH included, nothing
+     is clipped at the right edge. */
+  @media (orientation:landscape) and (max-height:540px){
+    .wrap.ingame{padding:0;height:100dvh;overflow:hidden}
+    .wrap.ingame #view-game{position:relative;height:100dvh}
+    .wrap.ingame .stage{height:100dvh;margin:0;border:none;border-radius:0}
+    .wrap.ingame .hud{position:absolute;top:0;left:0;right:0;z-index:60;margin:0;flex-wrap:nowrap;gap:3px;padding:4px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(6,8,26,.80),rgba(6,8,26,.48) 75%,rgba(6,8,26,0))}
+    .wrap.ingame:has(.overlay.show) .hud{visibility:hidden}
+    .wrap.ingame .hseg{padding:2px 5px;gap:3px;background:rgba(14,19,48,.72);min-width:0}
+    .wrap.ingame .hseg.grow{flex:1 1 0}
+    .wrap.ingame .hseg.fix{flex:0 1 auto}
+    .wrap.ingame .hseg .hk{font-size:8.5px;letter-spacing:.01em}
+    .wrap.ingame .hseg .hv{font-size:10.5px}
+    .wrap.ingame .hseg .bar{min-width:12px}
+    .wrap.ingame .dash-track{width:18px}
+    .wrap.ingame .stagebtns{top:38px;right:8px}
+    .wrap.ingame .stagebtns button{width:34px;height:34px;min-height:34px}
+    #ovStart .aimpick{margin-top:6px}
+    #ovStart .aimpick .aimnote{display:none}
+    #ovStart .aimpick .seg button{padding:5px 9px;min-height:32px;font-size:12px}
+  }
+  @media (orientation:landscape) and (max-height:540px) and (max-width:780px){
+    .wrap.ingame .hseg .hk{font-size:8px}
+    .wrap.ingame .hseg .hv{font-size:9.5px}
+    .wrap.ingame .hseg{padding:2px 4px}
+  }
 </style>
 </head>
 <body>
@@ -561,12 +603,20 @@
         <div class="ckick">Tower Defense</div>
         <div class="gtitle">Bug Hunter</div>
         <div class="gsub">程式碼<em>守衛戰</em></div>
-        <div class="ctrls"><b>PC</b> — WASD / 方向鍵移動 · 滑鼠瞄準（自動射擊）· 空白鍵衝刺<br><b>MOBILE</b> — 在戰場左半部按住拖曳，浮動搖桿會出現在手指位置，放開就消失 · 右下按鈕衝刺 · 自動鎖定最近敵人</div>
+        <div class="ctrls"><b>PC</b> — WASD / 方向鍵移動 · 自動瞄準（預設，自動鎖定最近敵人＋自動射擊，滑鼠不干擾）· 空白鍵衝刺 · 想自己瞄可在下方切換滑鼠瞄準<br><b>MOBILE</b> — 在戰場左半部按住拖曳，浮動搖桿會出現在手指位置，放開就消失 · 右下按鈕衝刺 · 自動鎖定最近敵人</div>
         <p class="starthint">手機橫放體驗更佳：戰場更寬、走位空間更大。</p>
         <p id="startCoins" style="color:var(--amber);font-weight:700;font-family:var(--mono);font-size:13px">CODE 幣餘額 0</p>
         <div class="modepick" id="modePickStart">
           <button data-m="story" class="on">挑戰模式<small>10 波挑戰 + 最終 Boss，通關拿獎勵</small></button>
           <button data-m="endless">無盡模式<small>波次無限，Code 幣 +50%</small></button>
+        </div>
+        <div class="aimpick" role="group" aria-label="瞄準方式">
+          <span class="aimlab">瞄準方式</span>
+          <div class="seg">
+            <button type="button" data-aim="auto" class="on">自動瞄準</button>
+            <button type="button" data-aim="mouse">滑鼠瞄準</button>
+          </div>
+          <span class="aimnote">自動瞄準（預設）：武器自動鎖定最近的敵人，你專心走位就好，滑鼠移動不會干擾方向。滑鼠瞄準：改由滑鼠決定射擊方向。選擇會記住，暫停選單也能切換。</span>
         </div>
         <p id="endlessInfo" style="font-size:12.5px">無盡最佳紀錄：尚無紀錄</p>
         <button class="bigbtn" id="startBtn">開始守衛（第 1 波）</button>
@@ -603,6 +653,14 @@
         <div class="pausetoggle">
           <button class="tbtn" id="psSoundBtn">音效 開</button>
           <button class="tbtn" id="psMusicBtn">音樂 開</button>
+        </div>
+        <div class="aimpick" role="group" aria-label="瞄準方式">
+          <span class="aimlab">瞄準方式</span>
+          <div class="seg">
+            <button type="button" data-aim="auto" class="on">自動瞄準</button>
+            <button type="button" data-aim="mouse">滑鼠瞄準</button>
+          </div>
+          <span class="aimnote">自動瞄準：鎖定最近敵人、滑鼠不干擾；滑鼠瞄準：由滑鼠決定方向。切換立即生效並會記住。</span>
         </div>
         <button class="bigbtn" id="resumeBtn">▶ 繼續戰鬥</button>
         <button class="bigbtn ghost" id="fsBtnPause">⛶ 全螢幕模式（體驗更佳）</button>
@@ -649,7 +707,7 @@
       </div>
     </div>
   </div>
-  <footer class="gamefoot" style="margin-top:18px">BUG HUNTER — WASD / 方向鍵移動 · 滑鼠瞄準自動射擊 · 空白鍵衝刺 · P 暫停 · 手機用浮動搖桿（左半屏按住拖曳）</footer>
+  <footer class="gamefoot" style="margin-top:18px">BUG HUNTER — WASD / 方向鍵移動 · 自動瞄準＋自動射擊（可切換滑鼠瞄準）· 空白鍵衝刺 · P 暫停 · 手機用浮動搖桿（左半屏按住拖曳）</footer>
   </div><!-- /view-game -->
 
   <!-- ============ VIEW: HOW TO PLAY ============ -->
@@ -660,7 +718,7 @@
     <h2>操作方式</h2>
     <p class="sub">規則很簡單：你和 Core 共存亡。敵人碰到 Core 會扣 Core 血、碰到你會扣你的血；一般小怪撞到 Core 就會消失，但<b style="color:#fff">菁英怪與 Boss 不會撞 Core 消失</b>——牠們扣完 Core 血會被彈開、短暫硬直，冷卻約 2 秒後再逼近，<b style="color:#fff">必須把牠們打死才算過波</b>，站著不打是過不了關的。你被擊中後有短暫無敵與護盾保護，善用衝刺穿過包圍網。</p>
     <div class="grid2">
-      <div class="tile"><h3>電腦</h3><ul><li><b style="color:#fff">WASD / 方向鍵</b> — 移動</li><li><b style="color:#fff">滑鼠</b> — 瞄準（自動射擊）</li><li><b style="color:#fff">空白鍵 / Shift</b> — 衝刺閃避（冷卻看角色身邊的小弧與上方 HUD 的 DASH 指示；雙重衝刺會顯示兩段充能）</li><li><b style="color:#fff">P / Esc</b> — 暫停</li></ul></div>
+      <div class="tile"><h3>電腦</h3><ul><li><b style="color:#fff">WASD / 方向鍵</b> — 移動</li><li><b style="color:#fff">自動瞄準（預設）</b> — 武器自動鎖定最近的敵人並自動射擊，你只要專心走位；遊玩中游標會隱藏，滑鼠怎麼動都不會干擾瞄準方向</li><li><b style="color:#fff">滑鼠瞄準（可選）</b> — 想自己瞄的話，在開始畫面或暫停選單把「瞄準方式」切成滑鼠瞄準，射擊方向改由滑鼠決定；設定會記住，下次開啟仍是你的選擇</li><li><b style="color:#fff">空白鍵 / Shift</b> — 衝刺閃避（冷卻看角色身邊的小弧與上方 HUD 的 DASH 指示；雙重衝刺會顯示兩段充能）</li><li><b style="color:#fff">P / Esc</b> — 暫停</li></ul></div>
       <div class="tile"><h3>手機</h3><ul><li><b style="color:#fff">浮動搖桿</b> — 在戰場左半部任意位置按住，搖桿就會出現在你的手指下，拖曳移動、放開消失，不會常駐擋住左下角視野（左下角只有一個很淡的小圈提示）</li><li><b style="color:#fff">右下半透明按鈕</b> — 衝刺；平時只有淡邊框，後面的怪看得見。<b style="color:#fff">衝刺有冷卻</b>：冷卻中按鈕會被扇形遮罩蓋住並顯示剩餘秒數，充滿時邊框會閃亮一下；冷卻中連按不會排隊觸發，只會輕微抖動提醒你還沒好。選到「雙重衝刺」後按鈕下方會多出充能點，用掉一段、另一段仍可衝</li><li>左手搖桿＋右手衝刺可以<b style="color:#fff">雙指同時操作</b></li><li>武器會<b style="color:#fff">自動鎖定</b>最近的敵人，你只要專心走位</li></ul></div>
     </div>
     <div class="grid2" style="margin-top:8px">
@@ -811,9 +869,18 @@ function fitWorld(){
        a landscape phone fits exactly one screen — no scroll, no crop.
        In fullscreen the stage IS the viewport, so its top measures 0
        and the stage fills the whole screen. */
-    var topY=stage.getBoundingClientRect().top+window.scrollY;
-    targetH=window.innerHeight-topY-6;
-    if(!(targetH>0))targetH=window.innerHeight*0.6;
+    var wrapEl=document.getElementById('wrap');
+    if(wrapEl&&wrapEl.classList.contains('ingame')){
+      /* in-game landscape: the HUD floats OVER the stage (see the
+         landscape stylesheet), so no chrome height is reserved — the
+         battlefield gets the FULL visible viewport height (100dvh) */
+      targetH=window.innerHeight;
+      if(window.visualViewport&&window.visualViewport.height)targetH=Math.round(window.visualViewport.height);
+    }else{
+      var topY=stage.getBoundingClientRect().top+window.scrollY;
+      targetH=window.innerHeight-topY-6;
+      if(!(targetH>0))targetH=window.innerHeight*0.6;
+    }
     targetH=Math.max(230,targetH);
     W=1000;
     H=Math.round(W*targetH/w);
@@ -1073,6 +1140,10 @@ var diffKey=store.get('diff','normal');
 if(!DIFF[diffKey])diffKey='normal';
 var selectedMode=store.get('mode','story');
 if(selectedMode!=='endless')selectedMode='story';
+/* aim mode: desktop defaults to AUTO (lock nearest enemy, like mobile);
+   mouse aim is opt-in from the start card / pause menu and persists */
+var aimMode=store.get('aimMode','auto');
+if(aimMode!=='mouse')aimMode='auto';
 
 /* ---------- achievements ---------- */
 var ACH=[
@@ -2943,14 +3014,20 @@ function update(dt){
     }
   }}
 
-  /* aim: mouse if inside, else nearest enemy */
-  var aimX=mouse.x,aimY=mouse.y;
-  if(!mouse.inside||stage.classList.contains('touch')){
+  /* aim: AUTO is the default on every platform — lock the nearest
+     enemy and ignore the mouse completely (it never drags the facing,
+     even mid-move). MOUSE aim is opt-in (start card / pause menu,
+     persisted): only then does an inside mouse steer, falling back to
+     nearest-enemy when it leaves the battlefield. Touch always auto. */
+  var useMouse=(aimMode==='mouse'&&mouse.inside&&!stage.classList.contains('touch'));
+  if(useMouse){
+    p.angle=Math.atan2(mouse.y-p.y,mouse.x-p.x);
+  }else{
     var near=null,nd=1e9;
     G.enemies.forEach(function(e){if((e.type==='trojan'&&e.disguised)||e.type==='phantom'||e.ghostOut)return;var d=(e.x-p.x)*(e.x-p.x)+(e.y-p.y)*(e.y-p.y);if(d<nd){nd=d;near=e;}});
-    if(near){aimX=near.x;aimY=near.y;}
+    if(near)p.angle=Math.atan2(near.y-p.y,near.x-p.x);
+    /* no visible enemy: keep the current facing — never snap to mouse */
   }
-  p.angle=Math.atan2(aimY-p.y,aimX-p.x);
 
   /* shooting */
   p.fireCd-=dt;
@@ -3706,20 +3783,25 @@ function draw(){
      banner zone (banner occupies roughly the top 190 logical px on a
      portrait phone), so neither can ever cover it */
   if(G.state!=='idle'){
+  /* short landscape worlds (landscape phones): the combo/fever readout
+     shrinks and hugs the top-right, just below the floating HUD strip —
+     the bottom-right stays clear for the dash button and for spotting
+     enemies coming from that corner */
+  var lsRead=(W>H&&H<560),rdX=W-(lsRead?12:18),rdW=lsRead?92:150;
   if(G.combo>=5){
-    ctx.font='800 26px "JetBrains Mono",monospace';ctx.textAlign='right';
+    ctx.font=lsRead?'800 15px "JetBrains Mono",monospace':'800 26px "JetBrains Mono",monospace';ctx.textAlign='right';
     ctx.fillStyle=G.feverT>0?'#ff6ec7':'#fff8e7';
-    ctx.fillText(G.combo+' COMBO',W-18,204);
-    ctx.fillStyle='rgba(255,248,231,0.18)';ctx.fillRect(W-168,214,150,4);
-    ctx.fillStyle=G.feverT>0?'#ff2e88':'#ff6ec7';ctx.fillRect(W-168,214,150*Math.max(0,G.comboT/(2*(G.up.comboMul||1))),4);
+    ctx.fillText(G.combo+' COMBO',rdX,lsRead?94:204);
+    ctx.fillStyle='rgba(255,248,231,0.18)';ctx.fillRect(rdX-rdW,lsRead?101:214,rdW,4);
+    ctx.fillStyle=G.feverT>0?'#ff2e88':'#ff6ec7';ctx.fillRect(rdX-rdW,lsRead?101:214,rdW*Math.max(0,G.comboT/(2*(G.up.comboMul||1))),4);
   }
   /* fever progress / active bar */
   var fprog=G.feverT>0?(G.feverT/8):((G.combo%25)/25);
-  ctx.textAlign='right';ctx.font='700 12px "JetBrains Mono",monospace';
+  ctx.textAlign='right';ctx.font=lsRead?'700 10px "JetBrains Mono",monospace':'700 12px "JetBrains Mono",monospace';
   ctx.fillStyle=G.feverT>0?'#ff6ec7':'rgba(255,248,231,0.75)';
-  ctx.fillText(G.feverT>0?('FEVER '+G.feverT.toFixed(1)+'s · DMG +'+(G.feverStacks*5)+'%'):'FEVER '+(G.combo%25)+' / 25',W-18,238);
-  ctx.fillStyle='rgba(255,46,136,0.20)';ctx.fillRect(W-168,246,150,5);
-  ctx.fillStyle=G.feverT>0?'#ff2e88':'#ff6ec7';ctx.fillRect(W-168,246,150*Math.max(0,Math.min(1,fprog)),5);
+  ctx.fillText(G.feverT>0?('FEVER '+G.feverT.toFixed(1)+'s · DMG +'+(G.feverStacks*5)+'%'):'FEVER '+(G.combo%25)+' / 25',rdX,lsRead?120:238);
+  ctx.fillStyle='rgba(255,46,136,0.20)';ctx.fillRect(rdX-rdW,lsRead?126:246,rdW,5);
+  ctx.fillStyle=G.feverT>0?'#ff2e88':'#ff6ec7';ctx.fillRect(rdX-rdW,lsRead?126:246,rdW*Math.max(0,Math.min(1,fprog)),5);
   }
   if(G.flash>0){ctx.fillStyle='rgba(251,77,109,'+G.flash*0.5+')';ctx.fillRect(0,0,W,H);}
   if(G.voidFlash>0){ctx.fillStyle='rgba(2,0,12,'+Math.min(0.55,G.voidFlash*3.4)+')';ctx.fillRect(0,0,W,H);}
@@ -3799,6 +3881,16 @@ document.querySelectorAll('.modepick button').forEach(function(b){
   b.addEventListener('click',function(){selectedMode=b.getAttribute('data-m');store.set('mode',selectedMode);paintMode();sfx.up();});
 });
 paintMode();
+function paintAim(){
+  document.querySelectorAll('[data-aim]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-aim')===aimMode);});
+}
+document.querySelectorAll('[data-aim]').forEach(function(b){
+  b.addEventListener('click',function(){
+    aimMode=b.getAttribute('data-aim');store.set('aimMode',aimMode);paintAim();sfx.up();
+    toast(aimMode==='auto'?'瞄準方式：自動瞄準（鎖定最近敵人）':'瞄準方式：滑鼠瞄準');
+  });
+});
+paintAim();
 function paintAudioBtns(){
   document.getElementById('soundBtn').textContent=soundOn?'音效 開':'音效 關';
   document.getElementById('musicBtn').textContent=musicOn?'音樂 開':'音樂 關';
