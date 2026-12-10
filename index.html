@@ -1824,10 +1824,10 @@ function refreshCoinUI(){
 }
 
 /* ---------- skin drawing (shared by game + shop previews) ---------- */
-/* in-game the player body renders at this scale (collision r 11 vs the
+/* in-game the player body renders at this scale (collision r 9 vs the
    shape's native ~15px body); shop / codex previews pass their own
    larger scales so skins stay big and readable there */
-var INGAME_CURSOR_SCALE=0.73;
+var INGAME_CURSOR_SCALE=0.58;
 function drawCursorShape(g,id,angle,t,scale){
   g.save();g.rotate(angle+Math.PI/2);if(scale)g.scale(scale,scale);
   if(id==='samurai'){
@@ -2252,9 +2252,9 @@ function newGame(){
     combo:0,comboT:0,maxCombo:0,
     feverT:0,feverNext:25,feverStacks:0,feverCount:0,
     reviveUsed:false,bladeAngle:0,droneAngle:0,droneCd:0,trailT:0,coreHurt:false,shieldIdle:0,playerSlowT:0,voidFlash:0,
-    core:{x:W/2,y:H/2,r:25,hp:200,maxhp:200,vx:0,vy:0,pushT:0},
+    core:{x:W/2,y:H/2,r:20,hp:200,maxhp:200,vx:0,vy:0,pushT:0},
     eliteIdx:0,
-    player:{x:W/2,y:H/2+110,r:11,hp:100,maxhp:100,shield:30,shieldMax:30,speed:265,fireCd:0,inv:0,dashCd:0,dashT:0,dashCharges:1,dashMaxCharges:1,angle:-Math.PI/2},
+    player:{x:W/2,y:H/2+110,r:9,hp:100,maxhp:100,shield:30,shieldMax:30,speed:265,fireCd:0,inv:0,dashCd:0,dashT:0,dashCharges:1,dashMaxCharges:1,angle:-Math.PI/2},
     up:{fireRate:5.2,dmg:12,proj:1,chain:0,crit:0.05,magnet:70,homing:0,pierce:0,bounce:0,blade:0,drone:0,revive:0,critDmg:2,vampire:0,coinDouble:0,freeze:0,burn:0,explosive:0,dashCdMul:1,dashGhost:0,shieldRegen:0,coreRegen:0,rerollCharges:0,giant:0,magnetField:0,comboMul:1,slowAura:0,frost:0,knock:0,pierceAmp:0,shockwave:0,deathBoom:0},
     shockT:0,shockRings:[],
     enemies:[],bullets:[],ebullets:[],coins:[],supplies:[],parts:[],texts:[],lightning:[],ghosts:[],
@@ -2294,8 +2294,16 @@ cv.addEventListener('mousemove',function(e){var p=canvasPos(e);mouse.x=p.x;mouse
    Leaving the battlefield drops back to nearest-enemy aim, and coming
    back in re-aims from the entry point (no stale-position jump) */
 cv.addEventListener('mouseleave',function(){mouse.inside=false;});
-/* the wheel over the battlefield must never scroll the page mid-run */
-stage.addEventListener('wheel',function(e){if(gameActive)e.preventDefault();},{passive:false});
+/* the wheel over the battlefield must never scroll the page mid-run —
+   but while an overlay is open (pause / upgrade / end / start) the wheel
+   belongs to that overlay: swallowing it here (the event bubbles up from
+   the overlay to the stage) is exactly what froze the pause menu, so
+   stand down and let the overlay scroll its own content */
+stage.addEventListener('wheel',function(e){
+  if(!gameActive)return;
+  if(document.querySelector('.overlay.show'))return;
+  e.preventDefault();
+},{passive:false});
 cv.addEventListener('touchstart',function(){stage.classList.add('touch');},{passive:true});
 /* any real touch anywhere (e.g. tapping 開始守衛) flips the stage into
    touch mode at once, so the hint ring + ghost dash button are already
@@ -3851,17 +3859,17 @@ function draw(){
   if(pVisible){
     if(cskin2==='ufo'){
       /* beam cone under the saucer */
-      ctx.save();ctx.translate(p.x,p.y+10);
+      ctx.save();ctx.translate(p.x,p.y+8);
       ctx.fillStyle='rgba(163,230,53,'+(0.13+0.06*Math.sin(t*3))+')';
-      ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(7,0);ctx.lineTo(19,38);ctx.lineTo(-19,38);ctx.closePath();ctx.fill();ctx.restore();
+      ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(6,0);ctx.lineTo(15,30);ctx.lineTo(-15,30);ctx.closePath();ctx.fill();ctx.restore();
     }
     if(cskin2==='rocket'){
       /* jet flame behind the rocket, grows while dashing / moving fast */
-      var rfl=(p.dashT>0?22:14)+Math.sin(t*26)*3.3;
+      var rfl=(p.dashT>0?18:11.5)+Math.sin(t*26)*2.7;
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
       ctx.shadowColor='#fb923c';ctx.shadowBlur=12;ctx.fillStyle='#fb923c';
-      ctx.beginPath();ctx.moveTo(-11,-4.4);ctx.lineTo(-11-rfl,0);ctx.lineTo(-11,4.4);ctx.closePath();ctx.fill();
-      ctx.fillStyle='#fde047';ctx.beginPath();ctx.moveTo(-11,-2.5);ctx.lineTo(-11-rfl*0.55,0);ctx.lineTo(-11,2.5);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(-9,-3.5);ctx.lineTo(-9-rfl,0);ctx.lineTo(-9,3.5);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fde047';ctx.beginPath();ctx.moveTo(-9,-2);ctx.lineTo(-9-rfl*0.55,0);ctx.lineTo(-9,2);ctx.closePath();ctx.fill();
       ctx.restore();
     }
     if(cskin2==='def'||cskin2==='gold'){
@@ -3869,9 +3877,9 @@ function draw(){
       ctx.save();ctx.translate(p.x,p.y);
       ctx.globalAlpha=cskin2==='gold'?0.55:0.4;
       ctx.strokeStyle=cskin2==='gold'?'#fbbf24':'#2bff62';ctx.lineWidth=1.8;
-      ctx.beginPath();ctx.arc(0,0,18+Math.sin(t*3.2)*1.8,0,6.29);ctx.stroke();ctx.restore();
+      ctx.beginPath();ctx.arc(0,0,14.5+Math.sin(t*3.2)*1.5,0,6.29);ctx.stroke();ctx.restore();
       for(var oi=0;oi<(cskin2==='gold'?5:3);oi++){var oa3=t*(cskin2==='gold'?1.6:2.1)+oi*(cskin2==='gold'?1.257:2.094);
-        var ox=p.x+Math.cos(oa3)*18,oy=p.y+Math.sin(oa3)*15;
+        var ox=p.x+Math.cos(oa3)*14.5,oy=p.y+Math.sin(oa3)*12;
         if(cskin2==='gold'){ctx.globalAlpha=0.65+0.35*Math.sin(t*5+oi*1.7);drawStar4(ctx,ox,oy,4.2,'#fde047');}
         else{ctx.globalAlpha=0.7;ctx.fillStyle='#a9f5bc';ctx.beginPath();ctx.arc(ox,oy,2.1,0,6.29);ctx.fill();}}
       ctx.globalAlpha=1;
@@ -3882,14 +3890,14 @@ function draw(){
       if(scyc<0.38){var spr=scyc/0.38;
         ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.globalAlpha=(1-spr)*0.95;
         ctx.strokeStyle='#f472b6';ctx.lineWidth=4.5;ctx.lineCap='round';ctx.shadowColor='#f472b6';ctx.shadowBlur=11;
-        ctx.beginPath();ctx.arc(10,0,22,-1.5+spr*2.4,-1.5+spr*2.4+1.05);ctx.stroke();ctx.restore();ctx.globalAlpha=1;}
+        ctx.beginPath();ctx.arc(8,0,18,-1.5+spr*2.4,-1.5+spr*2.4+1.05);ctx.stroke();ctx.restore();ctx.globalAlpha=1;}
     }
     if(cskin2==='ghost'){
       /* translucent afterimages trailing the last positions */
-      ctx.save();ctx.globalAlpha=0.28;ctx.translate(p.x-Math.cos(p.angle)*11,p.y-Math.sin(p.angle)*11);
-      drawCursorShape(ctx,'ghost',p.angle,t-0.15,0.64);ctx.restore();
-      ctx.save();ctx.globalAlpha=0.15;ctx.translate(p.x-Math.cos(p.angle)*21,p.y-Math.sin(p.angle)*21);
-      drawCursorShape(ctx,'ghost',p.angle,t-0.3,0.57);ctx.restore();ctx.globalAlpha=1;
+      ctx.save();ctx.globalAlpha=0.28;ctx.translate(p.x-Math.cos(p.angle)*9,p.y-Math.sin(p.angle)*9);
+      drawCursorShape(ctx,'ghost',p.angle,t-0.15,0.51);ctx.restore();
+      ctx.save();ctx.globalAlpha=0.15;ctx.translate(p.x-Math.cos(p.angle)*17,p.y-Math.sin(p.angle)*17);
+      drawCursorShape(ctx,'ghost',p.angle,t-0.3,0.46);ctx.restore();ctx.globalAlpha=1;
     }
   }
   ctx.save();ctx.translate(p.x,p.y);
@@ -3927,7 +3935,7 @@ function draw(){
     else if(pt.kind==='paw'){ctx.globalAlpha=pa*0.85;drawMiniPaw(ctx,pt.x,pt.y,pt.r,pt.color,pt.rot||0);}
     else if(pt.kind==='shard'){drawShardShape(ctx,pt.x,pt.y,pt.r+1.5,pt.color,(pt.rot||0)+t*3);}
     else if(pt.kind==='snow'){drawSnowShape(ctx,pt.x,pt.y,pt.r+1,pt.color);}
-    else if(pt.kind==='ghost'){ctx.save();ctx.translate(pt.x,pt.y);ctx.globalAlpha=pa*0.4;drawCursorShape(ctx,'ghost',pt.rot||0,t,0.55);ctx.restore();}
+    else if(pt.kind==='ghost'){ctx.save();ctx.translate(pt.x,pt.y);ctx.globalAlpha=pa*0.4;drawCursorShape(ctx,'ghost',pt.rot||0,t,0.44);ctx.restore();}
     else if(pt.kind==='smoke'){ctx.globalAlpha=pa*0.35;ctx.fillStyle=pt.color;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r+(1-pa)*5,0,6.29);ctx.fill();}
     else if(pt.kind==='flame'){ctx.fillStyle=pt.color;ctx.shadowColor='#fb923c';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r*(0.7+0.3*Math.sin(t*30+pt.x)),0,6.29);ctx.fill();ctx.shadowBlur=0;}
     else if(pt.kind==='spark'){ctx.strokeStyle=pt.color;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(pt.x-pt.vx*0.03,pt.y-pt.vy*0.03);ctx.lineTo(pt.x,pt.y);ctx.stroke();}
@@ -3975,6 +3983,29 @@ function draw(){
     ctx.strokeRect(3,3,W-6,H-6);ctx.shadowBlur=0;
     ctx.strokeStyle='rgba(0,229,255,'+(ga*0.55)+')';ctx.lineWidth=2.5;
     ctx.strokeRect(9,9,W-18,H-18);
+  }
+  /* mouse-aim crosshair: drawn last, at the mouse's world position, so
+     it rides the screen shake together with everything it aims at.
+     Mouse-aim mode only, mid-run only, never on touch — auto aim keeps
+     the field clean. The system cursor stays hidden (CSS cursor:none),
+     this reticle replaces it. CRT styling: cyan ring + ticks with a
+     magenta centre dot, echoing the title's RGB split. */
+  if(G.state==='playing'&&aimMode==='mouse'&&mouse.inside&&!stage.classList.contains('touch')){
+    var hx=mouse.x,hy=mouse.y;
+    ctx.save();
+    ctx.strokeStyle='rgba(0,229,255,0.92)';ctx.lineWidth=1.8;
+    ctx.shadowColor='#00e5ff';ctx.shadowBlur=6;
+    ctx.beginPath();ctx.arc(hx,hy,9,0,6.29);ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(hx,hy-15);ctx.lineTo(hx,hy-12.5);
+    ctx.moveTo(hx,hy+12.5);ctx.lineTo(hx,hy+15);
+    ctx.moveTo(hx-15,hy);ctx.lineTo(hx-12.5,hy);
+    ctx.moveTo(hx+12.5,hy);ctx.lineTo(hx+15,hy);
+    ctx.stroke();
+    ctx.shadowBlur=0;
+    ctx.fillStyle='#ff6ec7';
+    ctx.fillRect(hx-1.1,hy-1.1,2.2,2.2);
+    ctx.restore();
   }
   ctx.restore();
 }
