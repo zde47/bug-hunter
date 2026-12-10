@@ -640,7 +640,7 @@
     <div class="hseg grow"><span class="hk">HP <span id="shieldTxt"></span></span><div class="bar" id="hpBar"><i style="width:100%"></i></div><span class="hv" id="hpTxt">100/100</span></div>
     <div class="hseg grow"><span class="hk">CORE</span><div class="bar" id="coreBar"><i style="width:100%"></i></div><span class="hv" id="coreTxt">200/200</span></div>
     <div class="hseg fix"><span class="hk">WAVE</span><span class="hv" id="waveTxt">—</span><span class="hsep">·</span><span class="hk">SCORE</span><span class="hv" id="scoreTxt">0</span><span class="hk">KILL <span id="killTxt">0</span></span></div>
-    <div class="hseg fix"><span class="hk">COIN</span><span class="hv" id="coinTxt" style="color:var(--amber)">0</span><span class="hsep">·</span><span class="hk">COMBO</span><span class="hv" id="comboTxt">x0</span><span class="hk" id="feverTxt">FEVER 0/25</span></div>
+    <div class="hseg fix"><span class="hk">COIN</span><span class="hv" id="coinTxt" style="color:var(--amber)">0</span><span class="hsep">·</span><span class="hk">COMBO</span><span class="hv" id="comboTxt">x0</span><span class="hk" id="feverTxt">FEVER 0/50</span></div>
     <div class="hseg fix" id="dashHudSeg" title="衝刺冷卻 / 充能狀態"><span class="hk" style="color:var(--magenta2)">DASH</span><div class="dash-track"><i id="dashHudFill" style="width:100%"></i></div><span class="hv" id="dashHudTxt">READY</span><span class="hv" id="dashHudPips" style="color:var(--magenta2);font-size:11px;letter-spacing:2px"></span></div>
   </div>
 
@@ -789,7 +789,7 @@
 
   <section class="blk">
     <h2>Fever 狂熱系統</h2>
-    <p class="sub">Combo 每累積 25 就觸發 Fever（8 秒）：射速 +30%、移速 +15%、分數 ×2，畫面會燃起來！每次觸發 Fever 還會給本局永久傷害 +5%（最多疊 5 層）。Fever 結束不會清空 Combo，連擊斷了才歸零——拚走位、別斷連擊！</p>
+    <p class="sub">Fever 改看<b style="color:#fff">命中次數</b>：子彈每命中敵人 1 次，Fever 計量 +1（穿透、多重射擊逐隻計算；爆裂、閃電鏈、殉爆、震波等範圍命中也算，但同一幀有上限，不會一發灌滿），累積 <b style="color:#fff">50 次命中</b>就觸發 Fever（8 秒）：射速 +30%、移速 +15%、分數 ×2，畫面會燃起來！血厚的菁英與 Boss 不必等擊殺、每打中一下都在累積，也沒有連擊計時把進度洗掉——穩定輸出就能觸發。Fever 進行中不累積下一次，結束後從目前進度繼續。每次觸發還會給本局永久傷害 +5%（最多疊 5 層）。Combo 則維持擊殺制，只影響分數加成與連擊成就，與 Fever 分開計算。</p>
   </section>
 
   <section class="blk">
@@ -798,7 +798,7 @@
     <div class="grid2">
       <div class="tile"><h3><span style="color:#4ade80">✚ 補血</span></h3><p>綠色十字：玩家 HP <b style="color:#fff">+30</b>。</p></div>
       <div class="tile"><h3><span style="color:#22d3ee">護盾</span></h3><p>青色盾牌：護盾值 <b style="color:#fff">+30</b>（不超過護盾上限）。</p></div>
-      <div class="tile"><h3><span style="color:#ff6ec7">Fever 充能</span></h3><p>洋紅火焰：Fever 進度 <b style="color:#fff">+6</b>；Fever 進行中拾取則延長 <b style="color:#fff">+2 秒</b>。</p></div>
+      <div class="tile"><h3><span style="color:#ff6ec7">Fever 充能</span></h3><p>洋紅火焰：Fever 命中進度 <b style="color:#fff">+12</b>；Fever 進行中拾取則延長 <b style="color:#fff">+2 秒</b>。</p></div>
       <div class="tile"><h3><span style="color:#2bff62">{ } 核心修復</span></h3><p>綠色 { }（較稀有）：Core HP <b style="color:#fff">+40</b>。</p></div>
     </div>
   </section>
@@ -813,7 +813,7 @@
     <p class="sub">全 22 種敵人的圖鑑已獨立成一個頁籤：還沒遇過的敵人只會顯示剪影與「？？？」，在遊戲中實際遭遇後才會在圖鑑頁解鎖名稱、說明與演示動圖。</p>
     <p style="margin:10px 0 2px"><button class="bigbtn ghost" id="codexBtn" type="button">查看敵人圖鑑 →</button></p>
     <div class="grid2" style="margin-top:8px">
-      <div class="tile"><h3>金幣與 Combo</h3><p>擊殺掉落金幣（局內貨幣），走過去自動拾取換分數。2 秒內連續擊殺累積 Combo，加成計分並累積 Fever 計量。</p></div>
+      <div class="tile"><h3>金幣與 Combo</h3><p>擊殺掉落金幣（局內貨幣），走過去自動拾取換分數。2 秒內連續擊殺累積 Combo，加成計分；Fever 計量則改由命中次數累積，與 Combo 分開（見上方 Fever 系統）。</p></div>
       <div class="tile"><h3>Code 幣</h3><p>跨局累積的貨幣，結算時依分數與通關表現發放，去「商店」分頁兌換遊標、子彈與 Core 造型。</p></div>
     </div>
   </section>
@@ -2271,7 +2271,7 @@ function newGame(){
     state:'playing',mode:selectedMode,wave:0,time:0,shake:0,flash:0,settled:false,
     score:0,kills:0,coinsGot:0,bossKills:0,
     combo:0,comboT:0,maxCombo:0,
-    feverT:0,feverNext:25,feverStacks:0,feverCount:0,
+    feverT:0,feverHits:0,feverFrameAoE:0,feverStacks:0,feverCount:0,
     reviveUsed:false,bladeAngle:0,droneAngle:0,droneCd:0,trailT:0,coreHurt:false,shieldIdle:0,playerSlowT:0,voidFlash:0,
     core:{x:W/2,y:H/2,r:20,hp:200,maxhp:200,vx:0,vy:0,pushT:0},
     eliteIdx:0,
@@ -2279,7 +2279,7 @@ function newGame(){
     up:{fireRate:5.2,dmg:12,proj:1,chain:0,crit:0.05,magnet:70,homing:0,pierce:0,bounce:0,blade:0,drone:0,revive:0,critDmg:2,vampire:0,coinDouble:0,freeze:0,burn:0,explosive:0,dashCdMul:1,dashGhost:0,shieldRegen:0,coreRegen:0,rerollCharges:0,giant:0,magnetField:0,comboMul:1,slowAura:0,frost:0,knock:0,pierceAmp:0,shockwave:0,deathBoom:0},
     shockT:0,shockRings:[],
     enemies:[],bullets:[],ebullets:[],coins:[],supplies:[],parts:[],texts:[],lightning:[],ghosts:[],
-    spawnQueue:[],spawnT:0,pendingSpawns:[],waveActive:false,waveHurt:false,boss:null,
+    spawnQueue:[],spawnT:0,pendingSpawns:[],waveActive:false,waveHurt:false,boss:null,stallT:0,
     diff:D
   };
 }
@@ -2303,6 +2303,15 @@ window.addEventListener('keydown',function(e){
   keys[e.key.toLowerCase()]=true;
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(e.key.toLowerCase())>=0||e.key.indexOf('Arrow')===0)e.preventDefault();
   if((e.key==='p'||e.key==='P'||e.key==='Escape')&&G&&(G.state==='playing'||G.state==='paused'))togglePause();
+  /* dash is EDGE-triggered: one physical press = one dash = one charge.
+     OS auto-repeat (e.repeat) while Space/Shift is held must never fire
+     it again — combined with the old per-frame held-key polling in
+     update(), a single held press used to burn BOTH 雙重衝刺 charges.
+     The second charge now needs a release and a fresh press. */
+  if((e.key===' '||e.key==='Shift')&&!e.repeat){
+    var tg=e.target;
+    if(!tg||(tg.tagName!=='INPUT'&&tg.tagName!=='TEXTAREA'))tryDash();
+  }
 });
 window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
 function canvasPos(e){
@@ -2393,11 +2402,18 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)joyRe
 /* dash: own element, own touch id — stopPropagation keeps a dash tap from
    ever being read as a joystick spawn, and vice versa */
 var dashBtnEl=document.getElementById('dashBtn');
-dashBtnEl.addEventListener('touchstart',function(e){e.preventDefault();e.stopPropagation();stage.classList.add('touch');dashBtnEl.classList.add('pressing');tryDash();},{passive:false});
-dashBtnEl.addEventListener('touchend',function(e){e.preventDefault();e.stopPropagation();dashBtnEl.classList.remove('pressing');},{passive:false});
-dashBtnEl.addEventListener('touchcancel',function(){dashBtnEl.classList.remove('pressing');});
-dashBtnEl.addEventListener('mousedown',function(){dashBtnEl.classList.add('pressing');tryDash();});
-window.addEventListener('mouseup',function(){dashBtnEl.classList.remove('pressing');});
+/* one press = one dash on the button too: a held-flag latches the press
+   until the finger/mouse is released, so the compatibility mousedown a
+   browser may fire after touchstart (or any duplicate down event) can
+   never burn a second charge — same rule as the keyboard path */
+var dashBtnHeld=false;
+function dashBtnDown(){if(dashBtnHeld)return;dashBtnHeld=true;dashBtnEl.classList.add('pressing');tryDash();}
+function dashBtnUp(){dashBtnHeld=false;dashBtnEl.classList.remove('pressing');}
+dashBtnEl.addEventListener('touchstart',function(e){e.preventDefault();e.stopPropagation();stage.classList.add('touch');dashBtnDown();},{passive:false});
+dashBtnEl.addEventListener('touchend',function(e){e.preventDefault();e.stopPropagation();dashBtnUp();},{passive:false});
+dashBtnEl.addEventListener('touchcancel',function(){dashBtnUp();});
+dashBtnEl.addEventListener('mousedown',function(){dashBtnDown();});
+window.addEventListener('mouseup',function(){dashBtnUp();});
 
 /* ---------- waves ---------- */
 function buildWave(n){
@@ -2445,8 +2461,8 @@ function buildWave(n){
   }
   return q;
 }
-function rawSpawnPos(){
-  var side=Math.floor(Math.random()*4),m=26;
+function rawSpawnPos(forceSide){
+  var side=(typeof forceSide==='number')?forceSide:Math.floor(Math.random()*4),m=26;
   if(side===0)return{x:Math.random()*W,y:-m};
   if(side===1)return{x:W+m,y:Math.random()*H};
   if(side===2)return{x:Math.random()*W,y:H+m};
@@ -2461,36 +2477,57 @@ function coreSafeDist(){
   return Math.max(G.core.r+140,Math.min(W,H)*0.22);
 }
 function distToCore(x,y){return Math.hypot(x-G.core.x,y-G.core.y);}
-/* Re-roll several edge positions and keep the FARTHEST from the Core;
-   if even that is still too close (Core hugging a corner), fall back to
-   scanning the whole perimeter for its farthest point. */
-function spawnPos(){
-  var safe=coreSafeDist(),best=null,bestD=-1,i,p,d;
-  for(i=0;i<10;i++){
-    p=rawSpawnPos();d=distToCore(p.x,p.y);
-    if(d>bestD){bestD=d;best=p;}
+/* Pick a spawn point on ONE given edge, honouring the Core safe distance.
+   Rejection-sample along that edge only: a candidate that lands too close
+   to the Core is re-rolled at another spot on the SAME edge, never pushed
+   toward the opposite side. If random tries keep failing, scan the edge
+   and pick uniformly among the spots that do satisfy the safe distance.
+   Returns null only when the entire edge sits inside the safe radius
+   (Core pushed right against that edge's midpoint on a small field). */
+function sideSpawnPos(side){
+  var safe=coreSafeDist(),i,p;
+  for(i=0;i<12;i++){
+    p=rawSpawnPos(side);
+    if(distToCore(p.x,p.y)>=safe)return p;
   }
-  if(bestD>=safe)return best;
-  for(i=0;i<24;i++){
-    var t=i/24,per=2*(W+H),s=t*per;
-    if(s<W)p={x:s,y:-26};
-    else if(s<W+H)p={x:W+26,y:s-W};
-    else if(s<2*W+H)p={x:2*W+H-s,y:H+26};
-    else p={x:-26,y:per-s};
-    d=distToCore(p.x,p.y);
-    if(d>bestD){bestD=d;best=p;}
+  var len=(side===0||side===2)?W:H,ok=[];
+  for(i=0;i<=32;i++){
+    var u=len*i/32;
+    p=(side===0)?{x:u,y:-26}:(side===1)?{x:W+26,y:u}:(side===2)?{x:u,y:H+26}:{x:-26,y:u};
+    if(distToCore(p.x,p.y)>=safe)ok.push(p);
   }
-  return best;
+  if(ok.length)return ok[Math.floor(Math.random()*ok.length)];
+  return null;
 }
-/* Interior spawns (Trojan disguised coins): same safe-distance rule,
-   re-rolled — keep the farthest candidate. */
+/* Edge spawns: choose the edge uniformly at random, then find a valid
+   spot on that edge (see sideSpawnPos). Only when the whole chosen edge
+   is inside the safe radius do we move on to the remaining edges, in
+   random order — so with the Core anywhere (middle, side, corner) the
+   four edges stay roughly equally likely and spawns never pile up on
+   the side opposite the Core. */
+function spawnPos(){
+  var first=Math.floor(Math.random()*4),p=sideSpawnPos(first),s,i;
+  if(p)return p;
+  var rest=[];
+  for(s=0;s<4;s++)if(s!==first)rest.push(s);
+  for(i=rest.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=rest[i];rest[i]=rest[j];rest[j]=tmp;}
+  for(i=0;i<rest.length;i++){p=sideSpawnPos(rest[i]);if(p)return p;}
+  /* no edge point satisfies the safe distance (degenerate tiny field):
+     uniform rejection over all edges, then accept anything */
+  for(i=0;i<40;i++){p=rawSpawnPos();if(distToCore(p.x,p.y)>=coreSafeDist())return p;}
+  return rawSpawnPos();
+}
+/* Interior spawns (Trojan disguised coins): same safe-distance rule via
+   plain rejection sampling — the first candidate far enough from the
+   Core wins, wherever it is; the farthest candidate is only a last
+   resort when no sampled point qualifies at all. */
 function interiorSpawnPos(){
   var safe=coreSafeDist(),best=null,bestD=-1;
-  for(var i=0;i<12;i++){
+  for(var i=0;i<24;i++){
     var p={x:70+Math.random()*Math.max(60,W-140),y:70+Math.random()*Math.max(60,H-140)};
     var d=distToCore(p.x,p.y);
-    if(d>bestD){bestD=d;best=p;}
     if(d>=safe)return p;
+    if(d>bestD){bestD=d;best=p;}
   }
   return best;
 }
@@ -2513,11 +2550,17 @@ function spawnEnemy(type,optX,optY,fromQueue){
   if(typeof optX==='number'&&typeof optY==='number'){
     p={x:optX,y:optY};
     /* the Core may have been pushed toward the warned spot during the
-       0.6s warning — if a queued spawn is now too close, push it back
-       out along the same direction to the safe distance */
+       0.6s warning — if a queued spawn is now too close, re-roll it on
+       the SAME edge it was warned on (Trojan: re-roll in the interior),
+       instead of shoving it away from the Core, which used to relocate
+       spawns toward the far side of the field */
     if(fromQueue&&distToCore(p.x,p.y)<coreSafeDist()){
-      var qa=Math.atan2(p.y-G.core.y,p.x-G.core.x),qd=coreSafeDist()+6;
-      p={x:G.core.x+Math.cos(qa)*qd,y:G.core.y+Math.sin(qa)*qd};
+      if(type==='trojan')p=interiorSpawnPos();
+      else{
+        var qSide=(p.x<0)?3:(p.x>W)?1:(p.y<0)?0:(p.y>H)?2:-1;
+        var qp=(qSide>=0)?sideSpawnPos(qSide):null;
+        p=qp||spawnPos();
+      }
     }
   }
   else if(type==='trojan')p=interiorSpawnPos();
@@ -2630,6 +2673,32 @@ function addScore(base,x,y){
   var s=Math.round(base*mul*G.diff.scoreMul);
   G.score+=s;if(x!==undefined)floatText(x,y,'+'+s,'#fde68a');
 }
+/* ---------- Fever charge: HIT-based (not kill-based) ----------
+   Every bullet hit on an enemy adds +1 charge; pierce and multi-shot
+   count per enemy hit, and AoE hits (explosive splash, chain lightning,
+   death-boom, shockwave) count too but share an 8-per-frame cap so one
+   nova into a packed swarm can't fill the meter in a single frame.
+   50 hits triggers Fever. Balance vs the old 25-kill rule: base fire
+   rate is 5.2 shots/s, so ~10s of landed shots charges the first Fever —
+   tanky enemies (virus / elite / boss) now give progress for every hit
+   instead of only on kill, and no 2s combo timer wipes the meter, so it
+   triggers far more reliably; but charging pauses while Fever is active,
+   so even late-game multi-shot builds can't keep it permanently on
+   (8s of Fever, then a fresh 50-hit charge). Combo itself is untouched:
+   still kill-based, still only drives the score multiplier and the
+   combo achievements. */
+var FEVER_NEED=50,FEVER_AOE_FRAME_CAP=8;
+function addFeverHits(n,aoe){
+  if(!G||G.feverT>0)return;
+  if(aoe){
+    var room=FEVER_AOE_FRAME_CAP-(G.feverFrameAoE||0);
+    if(room<=0)return;
+    if(n>room)n=room;
+    G.feverFrameAoE=(G.feverFrameAoE||0)+n;
+  }
+  G.feverHits=(G.feverHits||0)+n;
+  if(G.feverHits>=FEVER_NEED){G.feverHits-=FEVER_NEED;triggerFever();}
+}
 function triggerFever(){
   G.feverT=8;G.feverCount++;
   if(G.feverStacks<5)G.feverStacks++;
@@ -2673,8 +2742,8 @@ function hurtCore(dmg){
    drops 1 on every phase change. On-screen cap 4 so the field never floods.
    Supplies are NOT pulled by the coin magnet — the player must walk over
    them, which keeps pickup a positioning decision. Lifetime 8s, blinking
-   out in the last 2s. Amounts: heal +30 HP, shield +30, fever +6 charge
-   (or +2s while Fever is active), core +40 (rare). When the matching pool
+   out in the last 2s. Amounts: heal +30 HP, shield +30, fever +12 hits
+   of charge (or +2s while Fever is active), core +40 (rare). When the matching pool
    is already full its weight is cut to 15% so drops rarely feel wasted. */
 var SUPPLY_MAX=4;
 var SUPPLY_DEFS={
@@ -2724,10 +2793,8 @@ function applySupply(sp){
   }else if(sp.type==='fever'){
     if(G.feverT>0){G.feverT=Math.min(10,G.feverT+2);floatText(p.x,p.y-52,'FEVER +2s',def.color);}
     else{
-      G.combo+=6;G.comboT=2*(G.up.comboMul||1);
-      if(G.combo>G.maxCombo)G.maxCombo=G.combo;
-      floatText(p.x,p.y-52,'FEVER 充能 +6',def.color);
-      if(G.combo>=G.feverNext){G.feverNext+=25;triggerFever();}
+      floatText(p.x,p.y-52,'FEVER 充能 +12 命中',def.color);
+      addFeverHits(12,false);
     }
   }
   burst(p.x,p.y,def.color,10,150);
@@ -2779,7 +2846,7 @@ function killEnemy(e,idx){
   if(G.up.deathBoom>0){
     var dbR=64,dbD=G.up.dmg*0.55*G.up.deathBoom;
     burst(e.x,e.y,'#fb923c',14,215);
-    G.enemies.forEach(function(o){if(Math.hypot(o.x-e.x,o.y-e.y)<dbR+o.r){o.hp-=dbD;o.hitT=0.09;}});
+    G.enemies.forEach(function(o){if(Math.hypot(o.x-e.x,o.y-e.y)<dbR+o.r){o.hp-=dbD;o.hitT=0.09;addFeverHits(1,true);}});
   }
   if(e.partner){var pi=G.enemies.indexOf(e.partner);if(pi>=0&&(e.type==='offbyone'||e.partner.type==='phantom'))G.enemies.splice(pi,1);e.partner.partner=null;e.partner=null;}
   if(e.type==='virus'){G.enemies.forEach(function(o){if(Math.hypot(o.x-e.x,o.y-e.y)<120&&(o.type==='bug'||o.type==='spam'||o.type==='shard')){o.infectT=3;burst(o.x,o.y,'#a78bfa',4,90);}});}
@@ -2787,7 +2854,7 @@ function killEnemy(e,idx){
 
   G.kills++;G.combo++;G.comboT=2*(G.up.comboMul||1);
   if(G.combo>G.maxCombo)G.maxCombo=G.combo;
-  if(G.combo>=G.feverNext){G.feverNext+=25;triggerFever();}
+  /* kills no longer charge Fever — hits do (see addFeverHits) */
   if(G.kills===1)unlock('first');
   var totalKills=store.get('totalKills',0)+1;store.set('totalKills',totalKills);
   if(totalKills>=100)unlock('k100');
@@ -2887,7 +2954,7 @@ var UP_POOL=[
   {id:'coreregen',name:'核心修復',desc:'每波結束 Core 自動回復 30 血，疊加提高回復量。',can:function(){return (upLv.coreregen||0)<3;},apply:function(){G.up.coreRegen++;}},
   {id:'reroll',name:'幸運重抽',desc:'獲得 1 次重抽機會：升級時可重抽一次選項。',can:function(){return true;},apply:function(){G.up.rerollCharges++;}},
   {id:'giant',name:'巨型彈頭',desc:'子彈變大、傷害 +25%，射速微降 8%。',can:function(){return (upLv.giant||0)<3;},apply:function(){G.up.giant++;G.up.dmg*=1.25;G.up.fireRate*=0.92;}},
-  {id:'comboext',name:'連擊延長',desc:'Combo 保持時間 +50%，更容易累積連擊與 Fever。',can:function(){return (upLv.comboext||0)<2;},apply:function(){G.up.comboMul*=1.5;}},
+  {id:'comboext',name:'連擊延長',desc:'Combo 保持時間 +50%，更容易累積連擊衝高分（Combo 只影響計分與成就，Fever 由命中次數累積）。',can:function(){return (upLv.comboext||0)<2;},apply:function(){G.up.comboMul*=1.5;}},
   {id:'coreoc',name:'核心超頻',desc:'基礎傷害 +4（固定值加成，不被百分比稀釋）。（可疊加）',can:function(){return (upLv.coreoc||0)<8;},apply:function(){G.up.dmg+=4;}},
   {id:'heavy',name:'重砲模組',desc:'傷害 +25%，但射速 −10%：慢工出重砲的取捨型強化。',can:function(){return (upLv.heavy||0)<3;},apply:function(){G.up.dmg*=1.25;G.up.fireRate*=0.90;}},
   {id:'pierceamp',name:'貫穿彈頭',desc:'子彈穿透 +1 名敵人，且每穿過一隻、後續傷害 +10%——越貫越痛（與穿透彈的單純 +1 不同）。',can:function(){return (upLv.pierceamp||0)<3;},apply:function(){G.up.pierce++;G.up.pierceAmp++;}},
@@ -3086,6 +3153,7 @@ function enemyHit(e,bx,by,br){
 function update(dt){
   if(!G||G.state!=='playing')return;
   G.time+=dt;
+  G.feverFrameAoE=0; /* per-frame AoE cap for Fever charge resets each tick */
   var p=G.player,c=G.core;
   if(G.shake>0)G.shake=Math.max(0,G.shake-dt*26);
   if(G.flash>0)G.flash=Math.max(0,G.flash-dt*1.4);
@@ -3120,7 +3188,10 @@ function update(dt){
   if(joyVec.active){mx+=joyVec.x;my+=joyVec.y;}
   var ml=Math.hypot(mx,my);
   if(ml>1){mx/=ml;my/=ml;}
-  if(keys[' ']||keys['shift'])tryDash();
+  /* dash is NOT polled here: it fires once per physical key press from
+     the keydown handler (e.repeat filtered) and once per touch/click on
+     the dash button — polling the held key re-fired tryDash() the moment
+     the first dash's guard window ended and ate the second charge */
   var spd=p.speed*(p.dashT>0?3.1:1)*(G.feverT>0?1.15:1)*(G.playerSlowT>0?0.55:1);
   p.x=Math.max(p.r,Math.min(W-p.r,p.x+mx*spd*dt));
   p.y=Math.max(p.r,Math.min(H-p.r,p.y+my*spd*dt));
@@ -3241,7 +3312,7 @@ function update(dt){
       G.shockT=5;
       var swR=120+G.up.shockwave*25,swD=G.up.dmg*0.8*G.up.shockwave;
       G.shockRings.push({x:p.x,y:p.y,r:20,maxR:swR,life:0.35,max:0.35});
-      G.enemies.forEach(function(en){if(en.type==='phantom'||en.ghostOut)return;var d=Math.hypot(en.x-p.x,en.y-p.y);if(d<swR+en.r){en.hp-=swD;en.hitT=0.09;var ka=Math.atan2(en.y-p.y,en.x-p.x),kp=(en.type==='elite'||en.type==='boss')?6:26;en.x+=Math.cos(ka)*kp;en.y+=Math.sin(ka)*kp;}});
+      G.enemies.forEach(function(en){if(en.type==='phantom'||en.ghostOut)return;var d=Math.hypot(en.x-p.x,en.y-p.y);if(d<swR+en.r){en.hp-=swD;en.hitT=0.09;addFeverHits(1,true);var ka=Math.atan2(en.y-p.y,en.x-p.x),kp=(en.type==='elite'||en.type==='boss')?6:26;en.x+=Math.cos(ka)*kp;en.y+=Math.sin(ka)*kp;}});
       burst(p.x,p.y,'#67e8f9',16,220);sfx.hit();
     }
   }
@@ -3541,6 +3612,7 @@ function update(dt){
       if(enemyHit(en,b.x,b.y,b.r)){
         var dmg=b.dmg*(b.crit?(G.up.critDmg||2):1);
         en.hp-=dmg;en.hitT=0.09;
+        addFeverHits(1,false); /* every landed bullet hit charges Fever */
         if(en.type==='heisen'&&en.teleCd<=0&&Math.random()<0.32){
           en.teleCd=1.2;burst(en.x,en.y,'#e9d5ff',10,150);
           for(var ht=0;ht<8;ht++){var hta=Math.random()*6.28,htd=120+Math.random()*90;
@@ -3555,7 +3627,7 @@ function update(dt){
         if(G.up.explosive>0){
           var exR=52+G.up.explosive*14,exD=dmg*0.38*G.up.explosive;
           burst(b.x,b.y,'#fb923c',10,200);
-          G.enemies.forEach(function(o){if(o!==en&&Math.hypot(o.x-b.x,o.y-b.y)<exR+o.r){o.hp-=exD;o.hitT=0.09;}});
+          G.enemies.forEach(function(o){if(o!==en&&Math.hypot(o.x-b.x,o.y-b.y)<exR+o.r){o.hp-=exD;o.hitT=0.09;addFeverHits(1,true);}});
         }
         floatText(en.x,en.y-en.r-6,Math.round(dmg)+(b.crit?'!':''),b.crit?'#fbbf24':'#bae6fd');
         spawnBulletHitFX(b.x,b.y,bskin);sfx.hit();
@@ -3567,7 +3639,7 @@ function update(dt){
             if(!bestT)break;
             done[G.enemies.indexOf(bestT)]=1;
             G.lightning.push({x1:from.x,y1:from.y,x2:bestT.x,y2:bestT.y,life:0.14});
-            bestT.hp-=dmg*0.6;bestT.hitT=0.09;from=bestT;
+            bestT.hp-=dmg*0.6;bestT.hitT=0.09;addFeverHits(1,true);from=bestT;
           }
         }
         if(en.hp<=0)killEnemy(en,ej);
@@ -3625,6 +3697,23 @@ function update(dt){
   for(var ti=G.texts.length-1;ti>=0;ti--){var tx=G.texts[ti];tx.life-=dt*0.9;tx.y-=34*dt;if(tx.life<=0)G.texts.splice(ti,1);}
   for(var li=G.lightning.length-1;li>=0;li--){G.lightning[li].life-=dt;if(G.lightning[li].life<=0)G.lightning.splice(li,1);}
 
+  /* anti-stall watchdog: update() only runs while playing, and during a
+     live wave the field may sit completely empty (no enemies, nothing in
+     the spawn queue, no warning markers) only for the sub-second gap
+     between one spawn and the next. If it stays empty for over 3s the
+     wave state has desynced — a lost spawn or a skipped clear check —
+     so recover here instead of leaving the player alone on an empty
+     field: flush a stuck spawn queue, or re-arm the wave-clear check
+     below so the wave wraps up and the run moves on. */
+  if(!G.pendingSpawns.length&&!G.enemies.length){
+    G.stallT=(G.stallT||0)+dt;
+    if(G.stallT>3){
+      G.stallT=0;
+      if(G.spawnQueue.length)G.spawnT=0;   /* queue stuck: spawn the next enemy now */
+      else if(G.wave>0)G.waveActive=true;  /* let the clear check below finish the wave */
+    }
+  }else G.stallT=0;
+
   /* wave clear */
   if(G.waveActive&&!G.spawnQueue.length&&!G.pendingSpawns.length&&!G.enemies.length&&G.state==='playing'){
     G.waveActive=false;
@@ -3656,7 +3745,7 @@ function updateHUD(){
   /* short form only — the stack count lives in the FEVER banner and the
      on-canvas fever readout; the long form overflowed the HUD segment */
   if(G.feverT>0)ft.textContent='FEVER '+G.feverT.toFixed(1)+'s';
-  else ft.textContent='FEVER '+(G.combo%25)+'/25';
+  else ft.textContent='FEVER '+(G.feverHits||0)+'/'+FEVER_NEED;
   updateDashUI();
 }
 /* dash cooldown UI — one source of truth feeding three readouts:
@@ -3988,10 +4077,10 @@ function draw(){
     ctx.fillStyle=G.feverT>0?'#ff2e88':'#ff6ec7';ctx.fillRect(rdX-rdW,lsRead?101:214,rdW*Math.max(0,G.comboT/(2*(G.up.comboMul||1))),4);
   }
   /* fever progress / active bar */
-  var fprog=G.feverT>0?(G.feverT/8):((G.combo%25)/25);
+  var fprog=G.feverT>0?(G.feverT/8):((G.feverHits||0)/FEVER_NEED);
   ctx.textAlign='right';ctx.font=lsRead?'700 10px "JetBrains Mono",monospace':'700 12px "JetBrains Mono",monospace';
   ctx.fillStyle=G.feverT>0?'#ff6ec7':'rgba(255,248,231,0.75)';
-  ctx.fillText(G.feverT>0?('FEVER '+G.feverT.toFixed(1)+'s · DMG +'+(G.feverStacks*5)+'%'):'FEVER '+(G.combo%25)+' / 25',rdX,lsRead?120:238);
+  ctx.fillText(G.feverT>0?('FEVER '+G.feverT.toFixed(1)+'s · DMG +'+(G.feverStacks*5)+'%'):'FEVER '+(G.feverHits||0)+' / '+FEVER_NEED+' HITS',rdX,lsRead?120:238);
   ctx.fillStyle='rgba(255,46,136,0.20)';ctx.fillRect(rdX-rdW,lsRead?126:246,rdW,5);
   ctx.fillStyle=G.feverT>0?'#ff2e88':'#ff6ec7';ctx.fillRect(rdX-rdW,lsRead?126:246,rdW*Math.max(0,Math.min(1,fprog)),5);
   }
@@ -4034,9 +4123,16 @@ function draw(){
 /* ---------- loop ---------- */
 var last=performance.now();
 function loop(now){
-  var dt=Math.min(0.033,(now-last)/1000);last=now;
-  update(dt);draw();updateDashUI();
+  /* register the next frame FIRST and shield the frame body: previously
+     one exception anywhere in update()/draw() stopped requestAnimationFrame
+     from ever being re-registered, freezing the whole game mid-run on
+     whatever frame it died on (the wave-15 empty-field soft-lock — the
+     canvas froze while DOM HUD buttons still responded). A bad frame is
+     now skipped and logged, and play continues. */
   requestAnimationFrame(loop);
+  var dt=Math.min(0.033,(now-last)/1000);last=now;
+  try{update(dt);draw();updateDashUI();}
+  catch(err){if(window.console&&console.warn)console.warn('frame error (recovered):',err);}
 }
 fitWorld();
 newGame();G.state='idle';updateHUD();syncWrap();
@@ -4155,7 +4251,7 @@ document.getElementById('startBtn').addEventListener('click',function(){startGam
 const LB_API_KEY='cb_bug-hunter_88b38b938a37beb92cfb831a1999b906';
 const LB_GAME_ID='bug-hunter';
 var LB_API_BASE='https://api.cheddaboards.com';
-var lbState={uploading:false,uploaded:false,loading:false};
+var lbState={uploading:false,uploaded:false,loading:false,seq:0};
 function lbConfigured(){
   return !!LB_API_KEY&&LB_API_KEY!=='PASTE_KEY_HERE'&&!!LB_GAME_ID&&LB_GAME_ID!=='PASTE_GAME_ID_HERE';
 }
@@ -4174,15 +4270,20 @@ function lbPlayerId(){
 }
 function lbIsAsciiNick(n){return /^[A-Za-z0-9_]{3,16}$/.test(n||'');}
 function lbShortId(id){id=''+id;return id.length>10?(id.slice(0,4)+'…'+id.slice(-4)):id;}
-/* one REST call, 8s timeout, NEVER rejects — resolves to the Response or null */
+/* one REST call, 8s timeout, NEVER rejects — resolves to the Response or null.
+   GETs are cache-busted two ways — a `_cb` timestamp query param AND
+   fetch cache:'no-store' — because the browser/CDN happily served a
+   stale leaderboard (a score deleted in the backend kept showing on the
+   achievements page). Every read must hit the API for the live board. */
 function lbReq(method,path,body){
   var ctrl=null,timer=null;
   try{
     if(window.AbortController){ctrl=new AbortController();timer=setTimeout(function(){try{ctrl.abort();}catch(e){}},8000);}
   }catch(e){}
-  var opt={method:method,headers:lbHeaders()};
+  var opt={method:method,headers:lbHeaders(),cache:'no-store'};
   if(ctrl)opt.signal=ctrl.signal;
   if(body!==undefined)opt.body=JSON.stringify(body);
+  if(method==='GET')path+=(path.indexOf('?')>=0?'&':'?')+'_cb='+Date.now();
   return fetch(LB_API_BASE+path,opt).then(function(r){if(timer)clearTimeout(timer);return r;})
     .catch(function(){if(timer)clearTimeout(timer);return null;});
 }
@@ -4240,7 +4341,7 @@ function lbRenderRows(lists,rows){
     });
   });
 }
-function loadLeaderboard(){
+function loadLeaderboard(force){
   var status=document.getElementById('lbStatus'),lists=lbLists();
   if(!lbConfigured()){
     if(status)status.textContent='排行榜即將開放';
@@ -4248,10 +4349,17 @@ function loadLeaderboard(){
     lbRenderLocal(lists);
     return;
   }
-  if(lbState.loading)return;
+  /* a plain reload is skipped while one is already in flight, but a
+     FORCED reload (refresh button, entering the achievements view)
+     always starts a fresh request; the sequence number makes sure only
+     the newest response is ever rendered, so a slow stale reply can
+     never paint old rows back over the fresh ones */
+  if(lbState.loading&&!force)return;
+  var seq=++lbState.seq;
   lbState.loading=true;
   if(status)status.textContent='載入中…';
   lbReq('GET','/leaderboard?sort=score&limit=10').then(function(res){
+    if(seq!==lbState.seq)return;
     lbState.loading=false;
     if(!res||!res.ok){
       if(status)status.textContent='連不上排行榜';
@@ -4259,11 +4367,19 @@ function loadLeaderboard(){
       lbRenderLocal(lists);return;
     }
     res.json().then(function(data){
+      if(seq!==lbState.seq)return;
       var rows=lbNormalize(data);
-      if(status)status.textContent='無盡排行榜 · 前 '+rows.length+' 名';
-      if(rows.length){lbRenderRows(lists,rows);}
-      else lbRenderMessage(lists,'榜上還沒有成績 — 成為第一個上傳的人！');
+      /* renderers clear the list first, so an empty board shows the
+         empty message with NO leftover rows from a previous load */
+      if(rows.length){
+        if(status)status.textContent='無盡排行榜 · 前 '+rows.length+' 名';
+        lbRenderRows(lists,rows);
+      }else{
+        if(status)status.textContent='無盡排行榜 · 尚無紀錄';
+        lbRenderMessage(lists,'榜上還沒有成績 — 成為第一個上傳的人！');
+      }
     }).catch(function(){
+      if(seq!==lbState.seq)return;
       if(status)status.textContent='連不上排行榜';
       lbRenderMessage(lists,'排行榜資料讀取失敗 — 先顯示你的本機最佳紀錄：');
       lbRenderLocal(lists);
@@ -4315,7 +4431,7 @@ function uploadLbScore(){
       lbState.uploaded=true;
       if(btn){btn.disabled=true;btn.textContent='✓ 已上傳';}
       if(msg)msg.textContent='已上傳到線上排行榜！最新榜單：';
-      loadLeaderboard();
+      loadLeaderboard(true);
     }else{
       if(btn){btn.disabled=false;btn.textContent='上傳成績';}
       if(msg)msg.textContent='上傳失敗（網路或服務問題）。成績仍保存在本機最佳紀錄，可以再試一次。';
@@ -4324,7 +4440,7 @@ function uploadLbScore(){
 }
 (function initLeaderboard(){
   var ub=document.getElementById('lbUploadBtn');if(ub)ub.addEventListener('click',uploadLbScore);
-  var rb=document.getElementById('lbRefreshBtn');if(rb)rb.addEventListener('click',function(){loadLeaderboard();});
+  var rb=document.getElementById('lbRefreshBtn');if(rb)rb.addEventListener('click',function(){loadLeaderboard(true);});
   /* achievements-page nickname: set it BEFORE a run; it is the SAME
      stored nickname the endless settlement form pre-fills and uploads */
   var achInp=document.getElementById('lbNickInputAch'),achBtn=document.getElementById('lbNickSaveBtn'),achMsg=document.getElementById('lbNickMsg');
@@ -4355,7 +4471,7 @@ function switchView(name){
   if(name==='shop'){renderShop();startShopPreview();}
   if(name==='codex'){renderCodex();startCodex();}
   if(name==='game'){fitWorld();refit();}
-  if(name==='ach'){loadLeaderboard();}
+  if(name==='ach'){loadLeaderboard(true);}
 }
 document.querySelectorAll('.tabbtn').forEach(function(b){
   b.addEventListener('click',function(){switchView(b.getAttribute('data-view'));});
@@ -4394,7 +4510,8 @@ var phb=document.getElementById('pauseHomeBtn');if(phb)phb.addEventListener('cli
 var heb=document.getElementById('homeBtnEnd');if(heb)heb.addEventListener('click',backToMenu);
 document.getElementById('pauseRestartBtn').addEventListener('click',function(){document.getElementById('ovPause').classList.remove('show');startGame();});
 document.getElementById('againBtn').addEventListener('click',function(){startGame();});
-window.addEventListener('keydown',function(e){if(e.key===' '&&G&&G.state==='playing')tryDash();});
+/* (dash input lives in the main keydown handler above — edge-triggered,
+   e.repeat-filtered; a second listener here double-fired every press) */
 
 })();
 </script>
