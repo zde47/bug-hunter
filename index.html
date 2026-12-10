@@ -239,9 +239,40 @@
      opacity ~0.38 so the bottom-right battlefield shows through; it sits
      inset from the corner instead of hugging it, and deepens only while
      actually pressed */
-  #dashBtn{position:absolute;right:22px;bottom:28px;z-index:4;display:none;width:64px;height:64px;min-height:64px;border-radius:50%;border:1.5px solid rgba(255,46,136,.8);background:rgba(6,8,26,.06);color:var(--magenta2);font-weight:900;font-size:13.5px;font-family:var(--mono);opacity:.38;touch-action:none;padding:0}
+  #dashBtn{position:absolute;right:22px;bottom:28px;z-index:4;display:none;width:64px;height:64px;min-height:64px;border-radius:50%;border:1.5px solid rgba(255,46,136,.8);background:rgba(6,8,26,.06);color:var(--magenta2);font-weight:900;font-size:13.5px;font-family:var(--mono);opacity:.38;touch-action:none;padding:0;overflow:hidden;--p:0}
   #dashBtn.pressing,#dashBtn:active{opacity:1;background:rgba(255,46,136,.22);border-color:var(--magenta)}
   .stage.touch #dashBtn{display:block}
+  /* cooldown sweep: a dark sector that shrinks from full to empty as the
+     next charge refills (JS drives --p = remaining fraction); the label
+     swaps to the remaining seconds so a dead press is never a mystery */
+  #dashBtn::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,rgba(2,3,12,.80) calc(var(--p,0)*1turn),rgba(2,3,12,0) 0);opacity:0;pointer-events:none}
+  #dashBtn.cooling{opacity:.82;color:#fff;border-color:rgba(255,110,199,.55)}
+  #dashBtn.cooling::before{opacity:1}
+  /* still has a charge in reserve (double dash): no dark sweep — the button
+     stays pressable, only a faint sector tracks the next charge refilling */
+  #dashBtn.partial{opacity:.6;color:var(--magenta2)}
+  #dashBtn.partial::before{opacity:.45;background:conic-gradient(from -90deg,rgba(2,3,12,.45) calc(var(--p,0)*1turn),rgba(2,3,12,0) 0)}
+  #dashBtn .dash-label{position:relative;z-index:1;display:block;line-height:1.1}
+  #dashBtn.cooling .dash-label{font-size:16px;color:#fff;text-shadow:0 0 8px rgba(255,46,136,.8)}
+  /* charge pips: one dot per dash charge, filled = ready, hollow = refilling */
+  #dashPips{position:absolute;left:0;right:0;bottom:7px;z-index:1;display:none;justify-content:center;gap:5px;pointer-events:none}
+  #dashPips.show{display:flex}
+  #dashPips i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--magenta2);background:transparent}
+  #dashPips i.full{background:var(--magenta);box-shadow:0 0 6px rgba(255,46,136,.8)}
+  /* recharge complete: one bright border flash so the eye catches "ready" */
+  #dashBtn.ready-flash{animation:dashReady .55s ease-out}
+  @keyframes dashReady{0%{opacity:1;border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 18px rgba(255,46,136,.95)}55%{opacity:1;border-color:var(--magenta2);box-shadow:0 0 14px rgba(255,46,136,.8)}100%{box-shadow:0 0 0 0 rgba(255,46,136,0)}}
+  /* pressed during cooldown: short shake + grey flash — feedback, no queue */
+  #dashBtn.denied{animation:dashDenied .28s ease}
+  @keyframes dashDenied{0%{filter:grayscale(.9) brightness(1.5)}20%{transform:translateX(-3px)}45%{transform:translateX(3px)}70%{transform:translateX(-2px)}100%{transform:translateX(0);filter:none}}
+  @media (prefers-reduced-motion:reduce){#dashBtn.ready-flash,#dashBtn.denied{animation:none}}
+  /* desktop / HUD dash indicator: tiny bar + charge text, mirrors the button */
+  .dash-track{width:44px;height:7px;background:#131a45;border:1px solid rgba(0,0,0,.55);border-radius:1px;overflow:hidden;flex:0 0 auto}
+  .dash-track i{display:block;height:100%;background:var(--magenta);box-shadow:0 0 6px rgba(255,46,136,.6);transition:width .12s linear}
+  #dashHudTxt{color:var(--magenta2)}
+  #dashHudTxt.cd{color:var(--muted)}
+  #dashHudSeg.denied{animation:dashDenied .28s ease}
+  @media (prefers-reduced-motion:reduce){#dashHudSeg.denied{animation:none}}
   /* wave banner sits BELOW the single corner pause button (top 10px +
      40px tall = bottom edge 50px) so it can never be covered; max-width
      keeps it inside the battlefield and clear of the right-side
@@ -453,6 +484,7 @@
     <div class="hseg grow"><span class="hk">CORE</span><div class="bar" id="coreBar"><i style="width:100%"></i></div><span class="hv" id="coreTxt">200/200</span></div>
     <div class="hseg fix"><span class="hk">WAVE</span><span class="hv" id="waveTxt">—</span><span class="hsep">·</span><span class="hk">SCORE</span><span class="hv" id="scoreTxt">0</span><span class="hk">KILL <span id="killTxt">0</span></span></div>
     <div class="hseg fix"><span class="hk">COIN</span><span class="hv" id="coinTxt" style="color:var(--amber)">0</span><span class="hsep">·</span><span class="hk">COMBO</span><span class="hv" id="comboTxt">x0</span><span class="hk" id="feverTxt">FEVER 0/25</span></div>
+    <div class="hseg fix" id="dashHudSeg" title="衝刺冷卻 / 充能狀態"><span class="hk" style="color:var(--magenta2)">DASH</span><div class="dash-track"><i id="dashHudFill" style="width:100%"></i></div><span class="hv" id="dashHudTxt">READY</span><span class="hv" id="dashHudPips" style="color:var(--magenta2);font-size:11px;letter-spacing:2px"></span></div>
   </div>
 
   <div class="stage" id="stage">
@@ -461,7 +493,7 @@
     <div id="bossWrap"><div class="lab" id="bossLab">FINAL BOSS — NULL_POINTER.exe</div><div id="bossBarBg"><div id="bossBar"></div></div></div>
     <div id="joyHint" aria-hidden="true"><i></i></div>
     <div id="joy"><div id="joyKnob"></div></div>
-    <button id="dashBtn">衝刺</button>
+    <button id="dashBtn" aria-label="衝刺"><span class="dash-label" id="dashLabel">衝刺</span><span id="dashPips" aria-hidden="true"></span></button>
     <div class="stagebtns">
       <button id="stPause" title="暫停（本局強化、音效／音樂、重開、回主選單都在暫停選單裡）" aria-label="暫停">⏸</button>
     </div>
@@ -569,8 +601,8 @@
     <h2>操作方式</h2>
     <p class="sub">規則很簡單：你和 Core 共存亡。敵人碰到 Core 會扣 Core 血、碰到你會扣你的血；一般小怪撞到 Core 就會消失，但<b style="color:#fff">菁英怪與 Boss 不會撞 Core 消失</b>——牠們扣完 Core 血會被彈開、短暫硬直，冷卻約 2 秒後再逼近，<b style="color:#fff">必須把牠們打死才算過波</b>，站著不打是過不了關的。你被擊中後有短暫無敵與護盾保護，善用衝刺穿過包圍網。</p>
     <div class="grid2">
-      <div class="tile"><h3>電腦</h3><ul><li><b style="color:#fff">WASD / 方向鍵</b> — 移動</li><li><b style="color:#fff">滑鼠</b> — 瞄準（自動射擊）</li><li><b style="color:#fff">空白鍵 / Shift</b> — 衝刺閃避</li><li><b style="color:#fff">P / Esc</b> — 暫停</li></ul></div>
-      <div class="tile"><h3>手機</h3><ul><li><b style="color:#fff">浮動搖桿</b> — 在戰場左半部任意位置按住，搖桿就會出現在你的手指下，拖曳移動、放開消失，不會常駐擋住左下角視野（左下角只有一個很淡的小圈提示）</li><li><b style="color:#fff">右下半透明按鈕</b> — 衝刺；平時只有淡邊框，後面的怪看得見</li><li>左手搖桿＋右手衝刺可以<b style="color:#fff">雙指同時操作</b></li><li>武器會<b style="color:#fff">自動鎖定</b>最近的敵人，你只要專心走位</li></ul></div>
+      <div class="tile"><h3>電腦</h3><ul><li><b style="color:#fff">WASD / 方向鍵</b> — 移動</li><li><b style="color:#fff">滑鼠</b> — 瞄準（自動射擊）</li><li><b style="color:#fff">空白鍵 / Shift</b> — 衝刺閃避（冷卻看角色身邊的小弧與上方 HUD 的 DASH 指示；雙重衝刺會顯示兩段充能）</li><li><b style="color:#fff">P / Esc</b> — 暫停</li></ul></div>
+      <div class="tile"><h3>手機</h3><ul><li><b style="color:#fff">浮動搖桿</b> — 在戰場左半部任意位置按住，搖桿就會出現在你的手指下，拖曳移動、放開消失，不會常駐擋住左下角視野（左下角只有一個很淡的小圈提示）</li><li><b style="color:#fff">右下半透明按鈕</b> — 衝刺；平時只有淡邊框，後面的怪看得見。<b style="color:#fff">衝刺有冷卻</b>：冷卻中按鈕會被扇形遮罩蓋住並顯示剩餘秒數，充滿時邊框會閃亮一下；冷卻中連按不會排隊觸發，只會輕微抖動提醒你還沒好。選到「雙重衝刺」後按鈕下方會多出充能點，用掉一段、另一段仍可衝</li><li>左手搖桿＋右手衝刺可以<b style="color:#fff">雙指同時操作</b></li><li>武器會<b style="color:#fff">自動鎖定</b>最近的敵人，你只要專心走位</li></ul></div>
     </div>
     <div class="grid2" style="margin-top:8px">
       <div class="tile"><h3>挑戰模式</h3><p>10 波敵人 + 最終 Boss「NULL_POINTER.exe」。第 5 波菁英與第 10 波 Boss 都不會撞 Core 消失，必須真正擊殺才算過波／通關。通關依難度獲得 Code 幣獎勵：簡單 50 / 普通 100 / 地獄 200，擊殺 Boss 再 +100。</p></div>
@@ -642,7 +674,7 @@
         <li><b style="color:#fff">爆裂彈</b> — 命中小範圍爆炸</li>
       </ul></div>
       <div class="tile"><ul>
-        <li><b style="color:#fff">雙重衝刺</b> — 衝刺冷卻大幅縮短</li>
+        <li><b style="color:#fff">雙重衝刺</b> — 衝刺改為兩段充能，可連衝兩次、逐段回復</li>
         <li><b style="color:#fff">衝刺殘影</b> — 衝刺留下傷害殘影</li>
         <li><b style="color:#fff">護盾再生</b> — 護盾回復速度提升</li>
         <li><b style="color:#fff">核心修復</b> — 每波結束 Core 回血</li>
@@ -1969,7 +2001,7 @@ function newGame(){
     reviveUsed:false,bladeAngle:0,droneAngle:0,droneCd:0,trailT:0,coreHurt:false,shieldIdle:0,playerSlowT:0,voidFlash:0,
     core:{x:W/2,y:H/2,r:34,hp:200,maxhp:200,vx:0,vy:0,pushT:0},
     eliteIdx:0,
-    player:{x:W/2,y:H/2+110,r:15,hp:100,maxhp:100,shield:30,shieldMax:30,speed:265,fireCd:0,inv:0,dashCd:0,dashT:0,angle:-Math.PI/2},
+    player:{x:W/2,y:H/2+110,r:15,hp:100,maxhp:100,shield:30,shieldMax:30,speed:265,fireCd:0,inv:0,dashCd:0,dashT:0,dashCharges:1,dashMaxCharges:1,angle:-Math.PI/2},
     up:{fireRate:5.2,dmg:12,proj:1,chain:0,crit:0.05,magnet:70,homing:0,pierce:0,bounce:0,blade:0,drone:0,revive:0,critDmg:2,vampire:0,coinDouble:0,freeze:0,burn:0,explosive:0,dashCdMul:1,dashGhost:0,shieldRegen:0,coreRegen:0,rerollCharges:0,giant:0,magnetField:0,comboMul:1},
     enemies:[],bullets:[],ebullets:[],coins:[],supplies:[],parts:[],texts:[],lightning:[],ghosts:[],
     spawnQueue:[],spawnT:0,pendingSpawns:[],waveActive:false,waveHurt:false,boss:null,
@@ -2492,13 +2524,40 @@ function killEnemy(e,idx){
   if(e.type==='boss'){G.boss=null;G.bossKills++;document.getElementById('bossWrap').style.display='none';unlock('boss');}
   if(e.type==='elite'||e.type==='boss')G.shake=14;
 }
+/* dash charges: base 1 charge; the 雙重衝刺 buff raises the cap to 2.
+   Each spent charge refills one at a time over dashCdMax() seconds —
+   dashCd is the time until the NEXT charge lands, so with a charge still
+   in reserve the dash stays usable (no full cooldown is shown). */
+function dashCdMax(){return 1.6*((G&&G.up&&G.up.dashCdMul)||1);}
+var dashDeniedAt=0,dashFlashAt=0;
+function dashDenied(){
+  /* pressed on cooldown: shake + grey-flash feedback only — the press is
+     NOT queued and never fires late (throttled so key/button mashing
+     doesn't restart the animation every frame) */
+  var now=performance.now();if(now-dashDeniedAt<450)return;dashDeniedAt=now;
+  [dashBtnEl,document.getElementById('dashHudSeg')].forEach(function(el){
+    if(!el)return;el.classList.remove('denied');void el.offsetWidth;el.classList.add('denied');
+    setTimeout(function(){el.classList.remove('denied');},300);
+  });
+}
+function dashReadyFlash(){
+  dashFlashAt=performance.now();
+  [dashBtnEl,document.getElementById('dashHudSeg')].forEach(function(el){
+    if(!el)return;el.classList.remove('ready-flash');void el.offsetWidth;el.classList.add('ready-flash');
+    setTimeout(function(){el.classList.remove('ready-flash');},580);
+  });
+}
 function tryDash(){
   if(!G||G.state!=='playing')return;
   var p=G.player;
-  if(p.dashCd>0)return;
-  p.dashT=0.16;p.dashCd=1.6*(G.up.dashCdMul||1);sfx.up();
+  if(p.dashT>0.08)return; /* mid-dash: ignore, don't burn the second charge */
+  if((p.dashCharges|0)<=0){dashDenied();return;}
+  p.dashCharges--;
+  if(p.dashCd<=0)p.dashCd=dashCdMax();
+  p.dashT=0.16;sfx.up();
   burst(p.x,p.y,cursorAccent(effSkin('cursor')),8,120);
   if(G.up.dashGhost>0){G.ghosts.push({x:p.x,y:p.y,life:1.1,max:1.1,dmg:G.up.dmg*0.9*G.up.dashGhost});}
+  updateDashUI(true);
 }
 
 /* ---------- upgrades (30) ---------- */
@@ -2527,7 +2586,7 @@ var UP_POOL=[
   {id:'freeze',name:'冰凍彈',desc:'命中使敵人減速，疊加讓減速更強、更久。',can:function(){return (upLv.freeze||0)<3;},apply:function(){G.up.freeze++;}},
   {id:'burn',name:'燃燒彈',desc:'命中附加燃燒，持續燒傷敵人，疊加提高燒傷。',can:function(){return (upLv.burn||0)<3;},apply:function(){G.up.burn++;}},
   {id:'explosive',name:'爆裂彈',desc:'命中時引發小範圍爆炸，波及附近敵人。',can:function(){return (upLv.explosive||0)<3;},apply:function(){G.up.explosive++;}},
-  {id:'dashcd',name:'雙重衝刺',desc:'衝刺冷卻大幅縮短（×0.65），閃避更頻繁。',can:function(){return (upLv.dashcd||0)<2;},apply:function(){G.up.dashCdMul*=0.65;}},
+  {id:'dashcd',name:'雙重衝刺',desc:'衝刺改為兩段充能：可連續衝刺兩次，用掉一段、另一段仍可使用，充能會逐段回復（按鈕與 HUD 會顯示充能格數）。再選一次則充能速度大幅加快。',can:function(){return (upLv.dashcd||0)<2;},apply:function(){if((G.player.dashMaxCharges||1)<2){G.player.dashMaxCharges=2;G.player.dashCharges=Math.min(2,(G.player.dashCharges|0)+1);}else{G.up.dashCdMul*=0.65;}}},
   {id:'dashghost',name:'衝刺殘影',desc:'衝刺時留下傷害殘影，踩到的敵人持續受傷。',can:function(){return (upLv.dashghost||0)<2;},apply:function(){G.up.dashGhost++;}},
   {id:'shieldregen',name:'護盾再生',desc:'護盾自動回復速度提升，疊加更快。',can:function(){return (upLv.shieldregen||0)<3;},apply:function(){G.up.shieldRegen++;}},
   {id:'coreregen',name:'核心修復',desc:'每波結束 Core 自動回復 30 血，疊加提高回復量。',can:function(){return (upLv.coreregen||0)<3;},apply:function(){G.up.coreRegen++;}},
@@ -2713,7 +2772,16 @@ function update(dt){
   if(G.playerSlowT>0)G.playerSlowT-=dt;
   if(G.voidFlash>0)G.voidFlash-=dt;
   if(p.inv>0)p.inv-=dt;
-  if(p.dashCd>0)p.dashCd-=dt;
+  /* charge refill: one charge at a time; landing a charge flashes the
+     button / HUD indicator so the player sees the dash is back */
+  if((p.dashCharges|0)<(p.dashMaxCharges||1)){
+    p.dashCd-=dt;
+    if(p.dashCd<=0){
+      p.dashCharges++;
+      dashReadyFlash();
+      p.dashCd=(p.dashCharges<p.dashMaxCharges)?dashCdMax():0;
+    }
+  }else p.dashCd=0;
   if(p.dashT>0)p.dashT-=dt;
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0;}
   if(G.up.shieldRegen>0&&p.shield<p.shieldMax){p.shield=Math.min(p.shieldMax,p.shield+G.up.shieldRegen*3.2*dt);}
@@ -2731,7 +2799,7 @@ function update(dt){
   if(joyVec.active){mx+=joyVec.x;my+=joyVec.y;}
   var ml=Math.hypot(mx,my);
   if(ml>1){mx/=ml;my/=ml;}
-  if((keys[' ']||keys['shift'])&&p.dashCd<=0)tryDash();
+  if(keys[' ']||keys['shift'])tryDash();
   var spd=p.speed*(p.dashT>0?3.1:1)*(G.feverT>0?1.15:1)*(G.playerSlowT>0?0.55:1);
   p.x=Math.max(p.r,Math.min(W-p.r,p.x+mx*spd*dt));
   p.y=Math.max(p.r,Math.min(H-p.r,p.y+my*spd*dt));
@@ -3242,6 +3310,46 @@ function updateHUD(){
      on-canvas fever readout; the long form overflowed the HUD segment */
   if(G.feverT>0)ft.textContent='FEVER '+G.feverT.toFixed(1)+'s';
   else ft.textContent='FEVER '+(G.combo%25)+'/25';
+  updateDashUI();
+}
+/* dash cooldown UI — one source of truth feeding three readouts:
+   the mobile button (conic sweep + seconds + charge pips), the HUD bar,
+   and the segmented arc drawn around the player in draw(). Called every
+   frame from the loop; DOM writes are cached so only real changes land. */
+var dashUiCache={};
+function updateDashUI(force){
+  if(!G||!G.player)return;
+  var p=G.player,max=p.dashMaxCharges||1,ch=Math.max(0,p.dashCharges|0),cdMax=dashCdMax()||1.6;
+  var remain=(ch<max)?Math.max(0,p.dashCd):0;
+  var frac=remain/cdMax; /* 1 = just spent, 0 = refilled */
+  var key=[ch,max,Math.round(frac*40),Math.round(remain*10)].join('|');
+  if(!force&&dashUiCache.key===key)return;dashUiCache.key=key;
+  var btn=dashBtnEl,lab=document.getElementById('dashLabel'),pips=document.getElementById('dashPips');
+  if(btn&&lab){
+    btn.style.setProperty('--p',frac.toFixed(3));
+    btn.classList.toggle('cooling',ch<=0);
+    btn.classList.toggle('partial',ch>0&&ch<max);
+    lab.textContent=(ch<=0)?remain.toFixed(1):'衝刺';
+    if(pips){
+      pips.classList.toggle('show',max>1);
+      if(max>1){
+        var ph='';
+        for(var i=0;i<max;i++)ph+='<i class="'+(i<ch?'full':'')+'"></i>';
+        if(dashUiCache.pips!==ph){pips.innerHTML=ph;dashUiCache.pips=ph;}
+      }
+    }
+  }
+  var fill=document.getElementById('dashHudFill'),txt=document.getElementById('dashHudTxt'),hp=document.getElementById('dashHudPips');
+  if(fill)fill.style.width=Math.round((ch>=max?1:(ch+(1-frac))/max)*100)+'%';
+  if(txt){
+    txt.textContent=(ch>=max)?'READY':(ch>0?('READY · 充能 '+remain.toFixed(1)+'s'):('冷卻 '+remain.toFixed(1)+'s'));
+    txt.classList.toggle('cd',ch<max);
+  }
+  if(hp){
+    var hs='';
+    if(max>1){for(var j=0;j<max;j++)hs+=(j<ch?'●':'○');}
+    if(dashUiCache.hpips!==hs){hp.textContent=hs;dashUiCache.hpips=hs;}
+  }
 }
 
 /* ---------- draw ---------- */
@@ -3467,6 +3575,25 @@ function draw(){
   ctx.restore();
   if(p.shield>0){ctx.strokeStyle='rgba(34,211,238,'+(0.35+Math.sin(t*5)*0.15)+')';ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(p.x,p.y,p.r+9,0,6.29);ctx.stroke();}
+  /* dash charge arc hugging the player: one segment per charge — filled =
+     ready, partially filled = the charge currently refilling (desktop
+     players get the same readout as the mobile button + HUD bar) */
+  if(G.state!=='idle'){
+    var dMax=p.dashMaxCharges||1,dCh=Math.max(0,p.dashCharges|0),dCdMax=dashCdMax()||1.6;
+    var segGap=dMax>1?0.35:0,segSpan=(Math.PI*2-(dMax>1?segGap*dMax:0))/dMax;
+    for(var ds=0;ds<dMax;ds++){
+      var a0=-Math.PI/2+ds*(segSpan+segGap),a1=a0+segSpan;
+      ctx.strokeStyle='rgba(255,110,199,0.22)';ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r+15,a0,a1);ctx.stroke();
+      var dFill=(ds<dCh)?1:(ds===dCh?Math.max(0,Math.min(1,1-(p.dashCd||0)/dCdMax)):0);
+      if(dFill>0){
+        var flashA=(performance.now()-dashFlashAt<550&&dCh>=dMax)?0.95:0.8;
+        ctx.strokeStyle='rgba(255,46,136,'+flashA+')';ctx.shadowColor='#ff2e88';ctx.shadowBlur=(dCh>0?7:0);
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r+15,a0,a0+segSpan*dFill);ctx.stroke();ctx.shadowBlur=0;
+      }
+    }
+    ctx.lineCap='butt';
+  }
   /* particles (kind-aware: star / paw / shard / snow / ghost / smoke / flame) */
   G.parts.forEach(function(pt){
     var pa=Math.max(0,pt.life/pt.max);ctx.globalAlpha=pa;
@@ -3525,7 +3652,7 @@ function draw(){
 var last=performance.now();
 function loop(now){
   var dt=Math.min(0.033,(now-last)/1000);last=now;
-  update(dt);draw();
+  update(dt);draw();updateDashUI();
   requestAnimationFrame(loop);
 }
 fitWorld();
