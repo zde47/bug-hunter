@@ -203,6 +203,12 @@
   .stage::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(105% 100% at 50% 45%,transparent 68%,rgba(1,2,12,.42) 100%)}
   .stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);opacity:.55}
   canvas{display:block;width:100%;height:auto;touch-action:none}
+  #tutBar{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:30;display:none;align-items:center;gap:12px;max-width:min(92%,640px);background:rgba(8,12,34,.92);border:2px solid var(--acc);padding:10px 14px;font-family:var(--mono)}
+  #tutBar.show{display:flex}
+  #tutTxt{color:#fff;font-size:14.5px;line-height:1.5;font-weight:700}
+  #tutStep{color:var(--acc);font-size:12px;white-space:nowrap}
+  #tutSkip{flex:none;background:none;border:1px solid var(--muted);color:var(--muted);padding:7px 12px;cursor:pointer;font-family:var(--mono);font-size:13px;min-height:38px}
+  #tutSkip:hover{color:#fff;border-color:#fff}
   .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,4,18,.86);padding:16px;z-index:5;overflow-y:auto}
   .overlay.show{display:flex}
   .card{background:var(--panel);border:2px solid var(--line2);border-radius:3px;padding:24px;max-width:520px;width:100%;text-align:left;box-shadow:8px 8px 0 rgba(0,0,0,.55);margin:auto}
@@ -618,15 +624,15 @@
 <div class="wrap" id="wrap">
 
   <nav class="tabs" aria-label="主導覽">
-    <button class="tabbtn on" data-view="how">玩法說明</button>
-    <button class="tabbtn" data-view="game">遊戲</button>
+    <button class="tabbtn on" data-view="game">遊戲</button>
+    <button class="tabbtn" data-view="how">玩法說明</button>
     <button class="tabbtn" data-view="shop">商店</button>
     <button class="tabbtn" data-view="codex">圖鑑</button>
     <button class="tabbtn" data-view="ach">成就</button>
   </nav>
 
   <!-- ============ VIEW: GAME ============ -->
-  <div class="view" id="view-game">
+  <div class="view active" id="view-game">
   <div class="toolbar">
     <label>DIFFICULTY</label>
     <div class="seg" id="diffSeg">
@@ -659,6 +665,7 @@
     <div id="joyHint" aria-hidden="true"><i></i></div>
     <div id="joy"><div id="joyKnob"></div></div>
     <button id="dashBtn" aria-label="衝刺"><span class="dash-label" id="dashLabel">衝刺</span><span id="dashPips" aria-hidden="true"></span></button>
+    <div id="tutBar"><span id="tutStep">教學 1/6</span><span id="tutTxt"></span><button id="tutSkip" type="button">跳過教學</button></div>
     <div class="stagebtns">
       <button id="fsBtn" title="全螢幕" aria-label="全螢幕">⛶</button>
       <button id="stPause" title="暫停（本局強化、音效／音樂、重開、回主選單都在暫停選單裡）" aria-label="暫停">⏸</button>
@@ -683,6 +690,7 @@
         <p id="endlessInfo" style="font-size:12.5px">無盡最佳紀錄：尚無紀錄</p>
         <button class="bigbtn" id="startBtn">開始守衛（第 1 波）</button>
         <button class="bigbtn ghost" id="fsBtnStart">⛶ 全螢幕模式</button>
+        <button class="bigbtn ghost" id="tutBtn">▶ 教學關卡（約 60 秒）</button>
         <button class="bigbtn ghost" id="howBtn">先看敵人圖鑑 →</button>
       </div>
     </div>
@@ -773,7 +781,7 @@
   </div><!-- /view-game -->
 
   <!-- ============ VIEW: HOW TO PLAY ============ -->
-  <div class="view active" id="view-how">
+  <div class="view" id="view-how">
   <div class="hero">
     <h1><span class="en">Bug Hunter</span></h1>
     <div class="subttl">程式碼<em style="font-style:normal;color:var(--magenta)">守衛戰</em></div>
@@ -827,8 +835,8 @@
   </section>
 
   <section class="blk">
-    <h2>Roguelite 強化池（38 種・每波 3 選 1）</h2>
-    <p class="sub">每過一波隨機抽 3 張強化卡，整局的流派由你的選擇決定：速射流、追蹤彈頭流、環繞刃近戰流、無人機僚機流、冰凍燃燒爆裂的元素流、控制力場流……38 種強化讓每局都不一樣。抽到「幸運重抽」還能重抽一組選項！</p>
+    <h2>Roguelite 強化池（50 種・每波 3 選 1）</h2>
+    <p class="sub">每過一波隨機抽 3 張強化卡，整局的流派由你的選擇決定：速射流、追蹤彈頭流、環繞刃近戰流、無人機僚機流、冰凍燃燒爆裂的元素流、控制力場流……50 種強化讓每局都不一樣。抽到「幸運重抽」還能重抽一組選項！</p>
     <div class="grid2">
       <div class="tile"><ul>
         <li><b style="color:#fff">超頻射速</b> — 射速 +22%</li>
@@ -873,6 +881,18 @@
         <li><b style="color:#fff">幸運重抽</b> — 每波升級可重抽一次選項</li>
         <li><b style="color:#fff">巨型彈頭</b> — 子彈變大、傷害提升、射速微降</li>
         <li><b style="color:#fff">連擊延長</b> — Combo 保持時間 +50%</li>
+        <li><b style="color:#fff">分叉執行緒</b> — 子彈命中分叉出 2 顆小彈</li>
+        <li><b style="color:#fff">衛星程序</b> — 衛星繞你公轉，撞傷靠近的敵人</li>
+        <li><b style="color:#fff">斷點除錯</b> — 定期把全場敵人定格</li>
+        <li><b style="color:#fff">暴擊連鎖</b> — 暴擊時電弧額外跳向附近敵人</li>
+        <li><b style="color:#fff">邏輯地雷</b> — 定期埋雷，敵人靠近就爆炸</li>
+        <li><b style="color:#fff">雷射掃描</b> — 定期貫穿整條直線的雷射</li>
+        <li><b style="color:#fff">冷卻液洩漏</b> — 受傷時爆發冰霜新星凍結周圍</li>
+        <li><b style="color:#fff">熱修復</b> — Fever 持續時間延長</li>
+        <li><b style="color:#fff">防火牆</b> — 貼近你的敵人持續灼傷被推開</li>
+        <li><b style="color:#fff">垃圾回收</b> — 低血量一般敵人被命中直接秒殺</li>
+        <li><b style="color:#fff">雙向輸出</b> — 同時往背後射擊</li>
+        <li><b style="color:#fff">備份還原</b> — Core 受到的傷害減少</li>
       </ul></div>
     </div>
   </section>
@@ -2301,8 +2321,8 @@ function newGame(){
     core:{x:W/2,y:H/2,r:20,hp:200,maxhp:200,vx:0,vy:0,pushT:0},
     eliteIdx:0,
     player:{x:W/2,y:H/2+110,r:9,hp:100,maxhp:100,shield:30,shieldMax:30,speed:265,fireCd:0,inv:0,dashCd:0,dashT:0,dashCharges:1,dashMaxCharges:1,angle:-Math.PI/2},
-    up:{fireRate:5.2,dmg:12,proj:1,chain:0,crit:0.05,magnet:70,homing:0,pierce:0,bounce:0,blade:0,drone:0,revive:0,critDmg:2,vampire:0,coinDouble:0,freeze:0,burn:0,explosive:0,dashCdMul:1,dashGhost:0,shieldRegen:0,coreRegen:0,rerollCharges:0,giant:0,magnetField:0,comboMul:1,slowAura:0,frost:0,knock:0,pierceAmp:0,shockwave:0,deathBoom:0},
-    shockT:0,shockRings:[],
+    up:{fireRate:5.2,dmg:12,proj:1,chain:0,crit:0.05,magnet:70,homing:0,pierce:0,bounce:0,blade:0,drone:0,revive:0,critDmg:2,vampire:0,coinDouble:0,freeze:0,burn:0,explosive:0,dashCdMul:1,dashGhost:0,shieldRegen:0,coreRegen:0,rerollCharges:0,giant:0,magnetField:0,comboMul:1,slowAura:0,frost:0,knock:0,pierceAmp:0,shockwave:0,deathBoom:0,fork:0,satellite:0,breakpoint:0,critChain:0,mine:0,laser:0,frostNova:0,feverExt:0,firewall:0,gc:0,backshot:0,coreArmor:0},
+    shockT:0,shockRings:[],bpT:6,mineT:1.5,laserT:2,novaCd:0,satAngle:0,mines:[],
     enemies:[],bullets:[],ebullets:[],coins:[],supplies:[],parts:[],texts:[],lightning:[],ghosts:[],
     spawnQueue:[],spawnT:0,pendingSpawns:[],waveActive:false,waveHurt:false,boss:null,stallT:0,
     diff:D
@@ -2752,7 +2772,7 @@ function addFeverHits(n,aoe){
   if(G.feverHits>=FEVER_NEED){G.feverHits-=FEVER_NEED;triggerFever();}
 }
 function triggerFever(){
-  G.feverT=8;G.feverCount++;
+  G.feverT=8+2.5*(G.up.feverExt||0);G.feverCount++;
   if(G.feverStacks<5)G.feverStacks++;
   banner('FEVER !!','射速 +30% · 分數 ×2 · 永久傷害疊層 '+G.feverStacks+'/5');
   sfx.fever();
@@ -2782,12 +2802,19 @@ function hurtPlayer(dmg){
   if(p.shield>0){var absorbed=Math.min(p.shield,dmg);p.shield-=absorbed;dmg-=absorbed;floatText(p.x,p.y-24,'護盾 -'+absorbed,'#22d3ee');}
   if(dmg>0){p.hp-=dmg;floatText(p.x,p.y-40,'-'+Math.round(dmg),'#fb4d6d');}
   p.inv=0.7;G.shake=Math.max(G.shake,7);G.flash=0.25;sfx.hurt();
-  if(p.hp<=0){p.hp=0;if(tryRevive())return;endGame(false,'你的遊標被 Bug 大軍淹沒了……');}
+  if(G.up.frostNova>0&&G.novaCd<=0){G.novaCd=6;var nvR=110,nvD=G.up.dmg*0.9*G.up.frostNova;
+    G.shockRings.push({x:p.x,y:p.y,r:16,maxR:nvR,life:0.35,max:0.35});
+    G.enemies.forEach(function(en){if(en.type==='phantom')return;var d=Math.hypot(en.x-p.x,en.y-p.y);
+      if(d<nvR+en.r){en.hp-=nvD;en.hitT=0.09;if(en.type!=='boss')en.frozenT=Math.max(en.frozenT||0,0.8);
+        var ka=Math.atan2(en.y-p.y,en.x-p.x),kp=(en.type==='elite'||en.type==='boss')?5:30;en.x+=Math.cos(ka)*kp;en.y+=Math.sin(ka)*kp;addFeverHits(1,true);}});
+    burst(p.x,p.y,'#a5f3fc',18,220);}
+  if(p.hp<=0){if(G.tutorial){p.hp=p.maxhp*0.6;floatText(p.x,p.y-56,'教學中不會死亡，繼續！','#4ade80');return;}p.hp=0;if(tryRevive())return;endGame(false,'你的遊標被 Bug 大軍淹沒了……');}
 }
 function hurtCore(dmg){
+  dmg*=Math.max(0.35,1-0.18*(G.up.coreArmor||0));
   G.core.hp-=dmg;G.waveHurt=true;G.coreHurt=true;G.shake=Math.max(G.shake,9);G.flash=0.3;sfx.hurt();
   burst(G.core.x,G.core.y,'#22d3ee',12,200);
-  if(G.core.hp<=0){G.core.hp=0;if(tryRevive())return;endGame(false,'Code Core 被攻破，系統崩潰！');}
+  if(G.core.hp<=0){if(G.tutorial){G.core.hp=G.core.maxhp*0.6;floatText(G.core.x,G.core.y-G.core.r-18,'教學中 Core 不會被攻破','#4ade80');return;}G.core.hp=0;if(tryRevive())return;endGame(false,'Code Core 被攻破，系統崩潰！');}
 }
 /* ---------- battlefield supplies (drops) ----------
    Balance: normal kills 2.5% drop chance; elites always drop 1; the Boss
@@ -2843,7 +2870,7 @@ function applySupply(sp){
     var fixed=Math.min(40,G.core.maxhp-G.core.hp);G.core.hp+=fixed;
     floatText(G.core.x,G.core.y-G.core.r-16,fixed>0?('CORE +'+Math.round(fixed)):'CORE 已滿',def.color);
   }else if(sp.type==='fever'){
-    if(G.feverT>0){G.feverT=Math.min(10,G.feverT+2);floatText(p.x,p.y-52,'FEVER +2s',def.color);}
+    if(G.feverT>0){G.feverT=Math.min(10+2.5*(G.up.feverExt||0),G.feverT+2);floatText(p.x,p.y-52,'FEVER +2s',def.color);}
     else{
       floatText(p.x,p.y-52,'FEVER 充能 +12 命中',def.color);
       addFeverHits(12,false);
@@ -2905,6 +2932,7 @@ function killEnemy(e,idx){
   if(e.type==='segfault'){for(var sf=0;sf<2+Math.floor(Math.random()*2);sf++){var shd=spawnEnemy('shard',e.x+(Math.random()-0.5)*36,e.y+(Math.random()-0.5)*36);shd.graceT=0.2;shd.graceMax=0.2;}}
 
   G.kills++;G.combo++;G.comboT=2*(G.up.comboMul||1);
+  if(G.tutorial){if(TUT)TUT.kills++;burst(e.x,e.y,e.color,12,180);sfx.die();return;}
   if(G.combo>G.maxCombo)G.maxCombo=G.combo;
   /* kills no longer charge Fever — hits do (see addFeverHits) */
   if(G.kills===1)unlock('first');
@@ -2974,8 +3002,8 @@ function tryDash(){
   updateDashUI(true);
 }
 
-/* ---------- upgrades (30) ---------- */
-var UP_RAR={blade:1,homing:1,proj:1,giant:1,chain:1,drone:2,revive:2,heavy:1,frostp:1,pierceamp:1,deathboom:1,shockw:2};
+/* ---------- upgrades (50) ---------- */
+var UP_RAR={blade:1,homing:1,proj:1,giant:1,chain:1,drone:2,revive:2,heavy:1,frostp:1,pierceamp:1,deathboom:1,shockw:2,fork:1,satellite:1,breakpoint:2,critchain:1,mine:0,laser:1,frostnova:0,feverext:0,firewall:0,gc:1,backshot:0,corearmor:0};
 var UP_POOL=[
   {id:'fire',name:'超頻射速',desc:'射速 +22%，火力壓制再升級。',can:function(){return true;},apply:function(){G.up.fireRate*=1.22;}},
   {id:'dmg',name:'增壓彈頭',desc:'子彈傷害 +30%。',can:function(){return true;},apply:function(){G.up.dmg*=1.3;}},
@@ -3014,7 +3042,19 @@ var UP_POOL=[
   {id:'frostp',name:'凍結協議',desc:'命中時有機率把敵人整隻凍結定身 0.7 秒（完全停止，與冰凍彈的減速不同）。疊加提高機率。',can:function(){return (upLv.frostp||0)<3;},apply:function(){G.up.frost++;}},
   {id:'knock',name:'擊退脈衝',desc:'子彈命中把敵人往射擊方向推開一段距離，菁英與 Boss 只會被推一點點。疊加推得更遠。',can:function(){return (upLv.knock||0)<3;},apply:function(){G.up.knock++;}},
   {id:'shockw',name:'震波核心',desc:'每 5 秒自動釋放一圈震波：範圍傷害並擊退你周圍的敵人。疊加範圍與傷害提升。',can:function(){return (upLv.shockw||0)<2;},apply:function(){G.up.shockwave++;}},
-  {id:'deathboom',name:'殉爆模組',desc:'敵人被擊殺時引發爆炸，波及旁邊的敵人（擊殺觸發，與爆裂彈的命中爆炸不同）。疊加提高爆炸傷害。',can:function(){return (upLv.deathboom||0)<3;},apply:function(){G.up.deathBoom++;}}
+  {id:'deathboom',name:'殉爆模組',desc:'敵人被擊殺時引發爆炸，波及旁邊的敵人（擊殺觸發，與爆裂彈的命中爆炸不同）。疊加提高爆炸傷害。',can:function(){return (upLv.deathboom||0)<3;},apply:function(){G.up.deathBoom++;}},
+  {id:'fork',name:'分叉執行緒',desc:'子彈命中時分叉出 2 顆小彈往兩側飛（40% 傷害），疊加提高分叉傷害。',can:function(){return (upLv.fork||0)<3;},apply:function(){G.up.fork++;}},
+  {id:'satellite',name:'衛星程序',desc:'一顆衛星繞著你公轉，撞到的敵人受傷並被推開。疊加多一顆衛星（最多 3 顆）。',can:function(){return (upLv.satellite||0)<3;},apply:function(){G.up.satellite++;}},
+  {id:'breakpoint',name:'斷點除錯',desc:'每 14 秒全場敵人被定格 1.2 秒（菁英與 Boss 只定格一半時間），疊加縮短間隔。',can:function(){return (upLv.breakpoint||0)<3;},apply:function(){G.up.breakpoint++;}},
+  {id:'critchain',name:'暴擊連鎖',desc:'暴擊命中時，電弧額外跳向附近 2 名敵人（80% 傷害）。疊加多跳一名。',can:function(){return (upLv.critchain||0)<3;},apply:function(){G.up.critChain++;}},
+  {id:'mine',name:'邏輯地雷',desc:'每 3.5 秒在腳下埋一顆地雷，敵人靠近就爆炸。疊加提高爆炸傷害。',can:function(){return (upLv.mine||0)<3;},apply:function(){G.up.mine++;}},
+  {id:'laser',name:'雷射掃描',desc:'每 4 秒朝最近敵人方向射出一道掃描雷射，貫穿整條直線上的敵人。疊加提高傷害。',can:function(){return (upLv.laser||0)<3;},apply:function(){G.up.laser++;}},
+  {id:'frostnova',name:'冷卻液洩漏',desc:'你受傷時爆發一圈冰霜新星：周圍敵人受傷、凍結並被推開（冷卻 6 秒）。疊加提高傷害。',can:function(){return (upLv.frostnova||0)<3;},apply:function(){G.up.frostNova++;}},
+  {id:'feverext',name:'熱修復',desc:'Fever 持續時間 +2.5 秒，疊加再延長。',can:function(){return (upLv.feverext||0)<3;},apply:function(){G.up.feverExt++;}},
+  {id:'firewall',name:'防火牆',desc:'貼近你的敵人持續被防火牆灼傷並推開。疊加提高灼傷。',can:function(){return (upLv.firewall||0)<3;},apply:function(){G.up.firewall++;}},
+  {id:'gc',name:'垃圾回收',desc:'子彈命中血量低於 12% 的一般敵人直接回收（秒殺），疊加提高門檻。菁英與 Boss 不受影響。',can:function(){return (upLv.gc||0)<3;},apply:function(){G.up.gc++;}},
+  {id:'backshot',name:'雙向輸出',desc:'每次射擊同時往背後發射一顆子彈（50% 傷害），疊加提高背後傷害。',can:function(){return (upLv.backshot||0)<3;},apply:function(){G.up.backshot++;}},
+  {id:'corearmor',name:'備份還原',desc:'Core 受到的傷害 −18%，疊加再減免（最多 3 層）。',can:function(){return (upLv.corearmor||0)<3;},apply:function(){G.up.coreArmor++;}}
 ];
 var upLv={};
 function showUpgrades(){
@@ -3076,6 +3116,7 @@ function nextWave(){
   updateHUD();
 }
 function endGame(win,reason){
+  if(G.tutorial){finishTutorial(true);return;}
   if(G.state==='ended')return;
   G.state='ended';gameActive=false;syncWrap();
   document.getElementById('bossWrap').style.display='none';
@@ -3166,6 +3207,115 @@ function backToMenu(){
   refreshCoinUI();paintMode();updateHUD();syncWrap();
   toast('已回主選單，可重新選擇模式與難度（本局不結算）');
 }
+
+/* ---------- tutorial level (教學關卡) ----------
+   Runs on the normal engine with G.tutorial set: no score, no coins,
+   no achievements, no leaderboard, death/core-loss never punish.
+   Six checked steps; skip any time; completion flag in localStorage
+   so it only auto-runs for a brand-new player. */
+var TUT=null;
+function tutSteps(){
+  var moveTxt=IS_TOUCH_DEV?'按住戰場任意處拖曳，移動你的游標（單手就能操作）':'用 WASD 或方向鍵移動你的游標';
+  var dashTxt=IS_TOUCH_DEV?'快速點兩下戰場衝刺閃避':'按空白鍵衝刺閃避';
+  return [
+    {txt:'① 移動：'+moveTxt+'，走一小段距離。'},
+    {txt:'② 射擊：武器會自動瞄準＋自動射擊，你只要走位。消滅這 3 隻 Bug！'},
+    {txt:'③ 衝刺：'+dashTxt+'，衝刺時短暫無敵，還能撞開敵人。'},
+    {txt:'④ 守護 Core：中央的 Code Core 是你要守的目標。走到它旁邊，用身體把它推離原位試試（推到安全位置也是戰術）。'},
+    {txt:'⑤ 強化：每清完一波可以 3 選 1 強化。選一張試試！'},
+    {txt:'⑥ 實戰小波：守住 Core，消滅這一小波敵人就完成教學！'}
+  ];
+}
+function tutShow(){
+  var bar=document.getElementById('tutBar');if(!bar||!TUT)return;
+  bar.classList.add('show');
+  document.getElementById('tutStep').textContent='教學 '+(TUT.step+1)+'/6';
+  document.getElementById('tutTxt').textContent=tutSteps()[TUT.step].txt;
+}
+function tutSpawn(type,x,y,hpMul,spdMul){
+  var e=spawnEnemy(type,x,y,true);
+  if(e){if(hpMul){e.hp*=hpMul;e.maxhp*=hpMul;}if(spdMul)e.spd*=spdMul;e.graceT=0.6;e.graceMax=0.6;}
+  return e;
+}
+function tutEnter(step){
+  TUT.step=step;TUT.kills=0;TUT.moved=0;TUT.dashed=false;
+  TUT.px=G.player.x;TUT.py=G.player.y;
+  TUT.coreX=G.core.x;TUT.coreY=G.core.y;
+  tutShow();
+  if(step===1){ /* shooting: 3 weak bugs */
+    tutSpawn('bug',90,90,0.7,0.75);tutSpawn('bug',W-90,90,0.7,0.75);tutSpawn('bug',W/2,70,0.7,0.75);
+  }else if(step===4){ /* upgrade pick */
+    G.state='upgrade';
+    var grid=document.getElementById('upGrid');grid.innerHTML='';
+    ['fire','proj','speed'].forEach(function(id){
+      var u=null;UP_POOL.forEach(function(x){if(x.id===id)u=x;});
+      if(!u)return;
+      var b=document.createElement('button');b.className='upcard r'+(UP_RAR[id]||0);
+      b.innerHTML='<div class="t">'+u.name+'</div><div class="d">'+u.desc+'</div>';
+      b.addEventListener('click',function(){
+        u.apply();upLv[id]=(upLv[id]||0)+1;sfx.up();
+        document.getElementById('ovUp').classList.remove('show');
+        G.state='playing';tutAdvance();
+      });
+      grid.appendChild(b);
+    });
+    document.getElementById('ovUp').classList.add('show');
+  }else if(step===5){ /* final mini wave */
+    tutSpawn('bug',80,80,0.8,0.85);tutSpawn('bug',W-80,80,0.8,0.85);
+    tutSpawn('bug',80,H-80,0.8,0.85);tutSpawn('bug',W-80,H-80,0.8,0.85);
+    tutSpawn('bug',W/2,60,0.8,0.85);tutSpawn('spam',W/2,H-60,0.8,0.85);
+    TUT.need=6;
+  }
+}
+function tutAdvance(){
+  if(!TUT)return;
+  sfx.up();
+  floatText(G.player.x,G.player.y-64,'✓ 完成','#4ade80');
+  if(TUT.step>=5){finishTutorial(true);return;}
+  tutEnter(TUT.step+1);
+}
+function tutTick(dt){
+  if(!TUT||!G.tutorial||G.state!=='playing')return;
+  var p=G.player;
+  if(TUT.step===0){
+    TUT.moved+=Math.hypot(p.x-TUT.px,p.y-TUT.py);TUT.px=p.x;TUT.py=p.y;
+    if(TUT.moved>280)tutAdvance();
+  }else if(TUT.step===1){
+    if(TUT.kills>=3)tutAdvance();
+  }else if(TUT.step===2){
+    if(p.dashT>0)TUT.dashed=true;
+    else if(TUT.dashed)tutAdvance();
+  }else if(TUT.step===3){
+    if(Math.hypot(G.core.x-TUT.coreX,G.core.y-TUT.coreY)>55)tutAdvance();
+  }else if(TUT.step===5){
+    if(TUT.kills>=(TUT.need||6)&&!G.enemies.length)tutAdvance();
+  }
+}
+function startTutorial(){
+  ensureAudio();
+  upLv={};
+  ['ovStart','ovEnd','ovUp','ovPause'].forEach(function(id){document.getElementById(id).classList.remove('show');});
+  gameActive=true;syncWrap();fitWorld();
+  newGame();G.tutorial=true;G.wave=0;G.state='playing';syncWrap();
+  document.getElementById('bossWrap').style.display='none';
+  TUT={step:0,kills:0,moved:0,dashed:false,px:G.player.x,py:G.player.y,coreX:G.core.x,coreY:G.core.y,need:6};
+  banner('教學關卡','跟著下方指示走，約 60 秒');
+  tutEnter(0);
+  updateHUD();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+}
+function finishTutorial(completed){
+  store.set('tutorialDone',1);
+  TUT=null;
+  var bar=document.getElementById('tutBar');if(bar)bar.classList.remove('show');
+  ['ovUp','ovPause','ovEnd'].forEach(function(id){document.getElementById(id).classList.remove('show');});
+  gameActive=false;
+  newGame();G.state='idle';
+  document.getElementById('ovStart').classList.add('show');
+  refreshCoinUI();paintMode();updateHUD();syncWrap();fitWorld();
+  toast(completed?'教學完成！選好模式與難度，按「開始守衛」正式開打':'已跳過教學，選好模式與難度就可以開始');
+}
+
 function startGame(){
   ensureAudio();
   upLv={};
@@ -3330,6 +3480,9 @@ function update(dt){
         dmg:G.up.dmg*dmgMul,crit:Math.random()<G.up.crit,homing:Math.random()<G.up.homing,
         pierce:G.up.pierce,bounces:G.up.bounce,hitSet:[],seed:Math.random()*10});
     }
+    if(G.up.backshot>0){var ba=p.angle+Math.PI;
+      G.bullets.push({x:p.x+Math.cos(ba)*13,y:p.y+Math.sin(ba)*13,vx:Math.cos(ba)*640,vy:Math.sin(ba)*640,r:4+G.up.giant*1.9,
+        dmg:G.up.dmg*dmgMul*(0.5+0.2*(G.up.backshot-1)),crit:false,homing:false,pierce:0,bounces:0,hitSet:[],seed:Math.random()*10,noFork:true});}
     sfx.shoot();
   }
   /* drone wingman */
@@ -3369,6 +3522,55 @@ function update(dt){
     }
   }
   for(var swI=G.shockRings.length-1;swI>=0;swI--){var sr0=G.shockRings[swI];sr0.life-=dt;sr0.r+=(sr0.maxR-sr0.r)*Math.min(1,dt*9);if(sr0.life<=0)G.shockRings.splice(swI,1);}
+  if(G.novaCd>0)G.novaCd-=dt;
+  /* 斷點除錯: periodic full-field freeze */
+  if(G.up.breakpoint>0){G.bpT-=dt;
+    if(G.bpT<=0){G.bpT=Math.max(7,14-2.5*(G.up.breakpoint-1));
+      G.enemies.forEach(function(en){if(en.type==='phantom')return;en.frozenT=Math.max(en.frozenT||0,(en.type==='elite'||en.type==='boss')?0.6:1.2);});
+      banner('斷點除錯','全場定格！');burst(p.x,p.y,'#fde047',20,240);sfx.up();}}
+  /* 邏輯地雷: drop + proximity detonation */
+  if(G.up.mine>0){G.mineT-=dt;
+    if(G.mineT<=0){G.mineT=3.5;if(G.mines.length<6)G.mines.push({x:p.x,y:p.y,arm:0.6,life:14});}}
+  for(var mnI=G.mines.length-1;mnI>=0;mnI--){var mn=G.mines[mnI];mn.life-=dt;if(mn.arm>0)mn.arm-=dt;
+    var mnBoom=mn.life<=0;
+    if(!mnBoom&&mn.arm<=0)for(var mnJ=0;mnJ<G.enemies.length;mnJ++){var me=G.enemies[mnJ];
+      if(me.type!=='phantom'&&Math.hypot(me.x-mn.x,me.y-mn.y)<34+me.r){mnBoom=true;break;}}
+    if(mnBoom){G.mines.splice(mnI,1);
+      if(mn.life>0){var mnR=78,mnD=G.up.dmg*1.5*G.up.mine;
+        burst(mn.x,mn.y,'#fbbf24',16,230);sfx.hit();
+        G.enemies.forEach(function(en){if(en.type!=='phantom'&&Math.hypot(en.x-mn.x,en.y-mn.y)<mnR+en.r){en.hp-=mnD;en.hitT=0.09;addFeverHits(1,true);}});}}}
+  /* 雷射掃描: periodic piercing beam toward nearest enemy */
+  if(G.up.laser>0){G.laserT-=dt;
+    if(G.laserT<=0){G.laserT=4;
+      var lz=null,lzd=1e12;
+      G.enemies.forEach(function(en){if((en.type==='trojan'&&en.disguised)||en.type==='phantom'||en.ghostOut)return;var d=(en.x-p.x)*(en.x-p.x)+(en.y-p.y)*(en.y-p.y);if(d<lzd){lzd=d;lz=en;}});
+      if(lz){var lza=Math.atan2(lz.y-p.y,lz.x-p.x),lzD=G.up.dmg*1.8*G.up.laser;
+        var lzx=p.x+Math.cos(lza)*900,lzy=p.y+Math.sin(lza)*900;
+        G.lightning.push({x1:p.x,y1:p.y,x2:lzx,y2:lzy,life:0.22});
+        G.enemies.forEach(function(en){if(en.type==='phantom'||en.ghostOut)return;
+          var tt=((en.x-p.x)*Math.cos(lza)+(en.y-p.y)*Math.sin(lza));
+          if(tt<0||tt>900)return;
+          var px2=p.x+Math.cos(lza)*tt,py2=p.y+Math.sin(lza)*tt;
+          if(Math.hypot(en.x-px2,en.y-py2)<en.r+14){en.hp-=lzD;en.hitT=0.09;addFeverHits(1,true);}});
+        sfx.hit();}}}
+  /* 衛星程序: orbiting contact orbs */
+  if(G.up.satellite>0){G.satAngle+=dt*2.2;
+    for(var stI=0;stI<G.up.satellite;stI++){
+      var sta=G.satAngle+stI*(6.283/G.up.satellite);
+      var stx=p.x+Math.cos(sta)*62,sty=p.y+Math.sin(sta)*62;
+      G.enemies.forEach(function(en){if(en.satCd>0||en.type==='phantom')return;
+        if(enemyHit(en,stx,sty,12)){en.hp-=G.up.dmg*1.1*dmgMul;en.hitT=0.09;en.satCd=0.45;
+          var ka2=Math.atan2(en.y-p.y,en.x-p.x);en.x+=Math.cos(ka2)*10;en.y+=Math.sin(ka2)*10;
+          burst(stx,sty,'#67e8f9',4,120);}});}}
+  G.enemies.forEach(function(en){if(en.satCd>0)en.satCd-=dt;});
+  /* 防火牆: burn + push enemies hugging the player */
+  if(G.up.firewall>0){
+    G.enemies.forEach(function(en){if(en.type==='phantom')return;
+      var fd=Math.hypot(en.x-p.x,en.y-p.y);
+      if(fd<en.r+p.r+16){en.hp-=G.up.dmg*0.55*G.up.firewall*dt*3;en.hitT=Math.max(en.hitT,0.05);
+        var fa2=Math.atan2(en.y-p.y,en.x-p.x),fp=(en.type==='elite'||en.type==='boss')?14:52;
+        en.x+=Math.cos(fa2)*fp*dt;en.y+=Math.sin(fa2)*fp*dt;
+        if(Math.random()<dt*10)G.parts.push({x:en.x,y:en.y,vx:0,vy:-46,life:0.3,max:0.3,color:'#fb923c',r:2.6});}});}
 
   /* spawning: each queued enemy first shows a 0.6s warning marker at a
      core-safe position, then materialises with a 0.4s core-damage grace */
@@ -3694,6 +3896,25 @@ function update(dt){
             bestT.hp-=dmg*0.6;bestT.hitT=0.09;addFeverHits(1,true);from=bestT;
           }
         }
+        if(G.up.gc>0&&en.hp>0&&en.type!=='elite'&&en.type!=='boss'&&en.type!=='phantom'&&en.hp<en.maxhp*(0.12+0.03*(G.up.gc-1))){
+          en.hp=0;floatText(en.x,en.y-en.r-22,'GC 回收','#4ade80');}
+        if(G.up.fork>0&&!b.noFork){
+          var fkA=Math.atan2(b.vy,b.vx);
+          for(var fk=-1;fk<=1;fk+=2){var fa=fkA+fk*0.85;
+            G.bullets.push({x:b.x,y:b.y,vx:Math.cos(fa)*560,vy:Math.sin(fa)*560,r:3,
+              dmg:b.dmg*(0.4+0.12*(G.up.fork-1)),crit:false,homing:false,pierce:0,bounces:0,hitSet:[en],seed:Math.random()*10,noFork:true});}
+        }
+        if(b.crit&&G.up.critChain>0){
+          var ccFrom=en,ccDone={};ccDone[G.enemies.indexOf(en)]=1;
+          for(var cci=0;cci<1+G.up.critChain;cci++){
+            var ccT=null,ccD=170;
+            G.enemies.forEach(function(o){if(!ccDone[G.enemies.indexOf(o)]&&o.type!=='phantom'){var d=Math.hypot(o.x-ccFrom.x,o.y-ccFrom.y);if(d<ccD){ccD=d;ccT=o;}}});
+            if(!ccT)break;
+            ccDone[G.enemies.indexOf(ccT)]=1;
+            G.lightning.push({x1:ccFrom.x,y1:ccFrom.y,x2:ccT.x,y2:ccT.y,life:0.16});
+            ccT.hp-=dmg*0.8;ccT.hitT=0.09;addFeverHits(1,true);ccFrom=ccT;
+          }
+        }
         if(en.hp<=0)killEnemy(en,ej);
         b.hitSet.push(en);
         if(b.pierce>0){b.pierce--;if(G.up.pierceAmp>0)b.dmg*=1+0.10*G.up.pierceAmp;}
@@ -3767,13 +3988,14 @@ function update(dt){
   }else G.stallT=0;
 
   /* wave clear */
-  if(G.waveActive&&!G.spawnQueue.length&&!G.pendingSpawns.length&&!G.enemies.length&&G.state==='playing'){
+  if(!G.tutorial&&G.waveActive&&!G.spawnQueue.length&&!G.pendingSpawns.length&&!G.enemies.length&&G.state==='playing'){
     G.waveActive=false;
     if(!G.waveHurt)unlock('nohit');
     G.score+=Math.round(200*G.wave*G.diff.scoreMul);
     if(G.mode!=='endless'&&G.wave>=10){endGame(true);return;}
     showUpgrades();
   }
+  if(G.tutorial)tutTick(dt);
   updateHUD();
 }
 
@@ -3786,7 +4008,7 @@ function updateHUD(){
   document.querySelector('#hpBar i').style.width=Math.max(0,p.hp/p.maxhp*100)+'%';
   document.getElementById('coreTxt').textContent=Math.ceil(G.core.hp)+'/'+G.core.maxhp;
   document.querySelector('#coreBar i').style.width=Math.max(0,G.core.hp/G.core.maxhp*100)+'%';
-  document.getElementById('waveTxt').textContent=G.wave?('第 '+G.wave+' 波'+(G.mode==='endless'?' ∞':'')):'—';
+  document.getElementById('waveTxt').textContent=G.tutorial?'教學':(G.wave?('第 '+G.wave+' 波'+(G.mode==='endless'?' ∞':'')):'—');
   var stx=document.getElementById('scoreTxt');stx.textContent=fmtNum(G.score);stx.title='分數 '+G.score;
   document.getElementById('killTxt').textContent=fmtNum(G.kills);
   var rm=document.getElementById('remainTxt');if(rm)rm.textContent=(G.enemies?G.enemies.length:0)+(G.spawnQueue?G.spawnQueue.length:0)+(G.pendingSpawns?G.pendingSpawns.length:0);
@@ -3931,6 +4153,19 @@ function draw(){
   if(G.up.slowAura>0){ctx.fillStyle='rgba(103,232,249,0.05)';ctx.beginPath();ctx.arc(p.x,p.y,135,0,6.29);ctx.fill();
     ctx.strokeStyle='rgba(103,232,249,'+(0.20+0.08*Math.sin(t*3))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,135,0,6.29);ctx.stroke();}
   /* shockwave rings (震波核心) */
+  if(G.mines)G.mines.forEach(function(mn){ctx.save();ctx.translate(mn.x,mn.y);
+    ctx.fillStyle='#3f2d04';ctx.strokeStyle=mn.arm>0?'#a16207':'#fbbf24';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,0,9,0,6.29);ctx.fill();ctx.stroke();
+    ctx.fillStyle=(Math.floor(performance.now()/280)%2===0&&mn.arm<=0)?'#ef4444':'#fbbf24';
+    ctx.beginPath();ctx.arc(0,0,3,0,6.29);ctx.fill();ctx.restore();});
+  if(G.up&&G.up.satellite>0){for(var stD=0;stD<G.up.satellite;stD++){
+    var staD=G.satAngle+stD*(6.283/G.up.satellite);
+    var stxD=G.player.x+Math.cos(staD)*62,styD=G.player.y+Math.sin(staD)*62;
+    ctx.save();ctx.translate(stxD,styD);ctx.shadowColor='#22d3ee';ctx.shadowBlur=10;
+    ctx.fillStyle='#0e3a4a';ctx.strokeStyle='#67e8f9';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(0,0,10,0,6.29);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+    ctx.strokeStyle='#a5f3fc';ctx.beginPath();ctx.moveTo(-15,0);ctx.lineTo(-10,0);ctx.moveTo(10,0);ctx.lineTo(15,0);ctx.stroke();
+    ctx.fillStyle='#e0faff';ctx.beginPath();ctx.arc(0,0,3.4,0,6.29);ctx.fill();ctx.restore();}}
   if(G.shockRings)G.shockRings.forEach(function(sr){ctx.save();ctx.globalAlpha=Math.max(0,sr.life/sr.max)*0.85;ctx.strokeStyle='#67e8f9';ctx.lineWidth=4;ctx.shadowColor='#22d3ee';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(sr.x,sr.y,sr.r,0,6.29);ctx.stroke();ctx.restore();});
   ctx.globalAlpha=1;
   /* coins */
@@ -4284,6 +4519,13 @@ paintAudioBtns();
 document.getElementById('pauseBtn').addEventListener('click',function(){if(G&&(G.state==='playing'||G.state==='paused'))togglePause();});
 document.getElementById('restartBtn').addEventListener('click',function(){startGame();toast('已重新開始！');});
 document.getElementById('startBtn').addEventListener('click',function(){startGame();});
+document.getElementById('tutBtn').addEventListener('click',function(){startTutorial();});
+document.getElementById('tutSkip').addEventListener('click',function(){finishTutorial(false);});
+/* brand-new player (no records at all): land straight in the tutorial;
+   returning players land on the game start card as usual */
+if(!store.get('tutorialDone',0)&&!(best&&best.score)&&!codeCoins&&!store.get('totalKills',0)){
+  setTimeout(function(){if(currentView==='game'&&G&&G.state==='idle')startTutorial();},350);
+}
 /* ---------- CheddaBoards leaderboard (ENDLESS mode only) ----------
    Backend: CheddaBoards REST (https://docs.cheddaboards.com — verified
    Dec 2026). Anonymous players: the client generates ONE persistent
@@ -4561,7 +4803,7 @@ function uploadLbScore(){
 })();
 
 /* ---------- view switching ---------- */
-var currentView='how';
+var currentView='game';
 function switchView(name){
   if(name===currentView)return;
   if(currentView==='game'&&name!=='game'&&G&&G.state==='playing'){togglePause();}
