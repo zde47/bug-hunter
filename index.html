@@ -26,8 +26,8 @@
     --sans:"Noto Sans TC",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:58px}
-  body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#0a0f2e 0%,var(--bg) 55%,var(--bg-deep) 100%);background-color:var(--bg);color:var(--text);font-family:var(--sans);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  html{scroll-behavior:smooth;scroll-padding-top:58px;overscroll-behavior:none}
+  body{margin:0;overscroll-behavior:none;background:radial-gradient(120% 90% at 50% 0%,#0a0f2e 0%,var(--bg) 55%,var(--bg-deep) 100%);background-color:var(--bg);color:var(--text);font-family:var(--sans);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
   /* CRT layer 1 — vignette: corners fall off like a curved tube */
   body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;background:radial-gradient(115% 100% at 50% 42%,transparent 62%,rgba(1,2,10,.38) 100%)}
   /* CRT layer 2 — scanlines: fine, low contrast, never over text legibility */
@@ -121,6 +121,14 @@
   .spacer{flex:1}
   /* HUD: compact game bar, mono numbers, uppercase micro-labels */
   .hud{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  /* fullscreen: HUD moves inside the stage (JS) and floats over the top
+     edge, translucent, so HP / CORE / wave / remaining / combo / fever /
+     dash stay visible while the battlefield fills the screen */
+  .stage:fullscreen{width:100%;height:100%;margin:0;border:none;border-radius:0;background:#05081a}
+  .stage:fullscreen .hud{position:absolute;top:0;left:0;right:0;z-index:6;margin:0;padding:6px 8px;pointer-events:none;background:linear-gradient(180deg,rgba(3,4,18,.72),rgba(3,4,18,0))}
+  .stage:fullscreen .hseg{background:rgba(10,14,38,.62)}
+  /* touch devices: no mouse-aim UI anywhere */
+  body.touchdev .aimpick{display:none!important}
   .hseg{display:flex;align-items:center;gap:6px;background:rgba(14,19,48,.94);border:1px solid var(--line);border-radius:3px;padding:6px 9px;min-width:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
   .hud .hseg:nth-child(1) .hk{color:var(--acc)}
   .hud .hseg:nth-child(2) .hk{color:var(--cyan)}
@@ -180,7 +188,7 @@
     .stage{margin-left:-12px;margin-right:-12px;border-radius:0;border-left:none;border-right:none}
     #joy{width:96px;height:96px}
     #joyHint{left:16px;bottom:16px}
-    #dashBtn{width:60px;height:60px;min-height:60px;right:18px;bottom:24px;font-size:13px}
+    #dashBtn{width:48px;height:48px;min-height:48px;right:14px;bottom:18px;font-size:11px}
     .card{padding:20px 16px}
     .card h2{font-size:22px}
   }
@@ -191,7 +199,7 @@
   #shieldTxt{color:var(--cyan)}
   #feverTxt{color:var(--magenta2)}
   /* stage — the CRT screen itself */
-  .stage{position:relative;margin-top:10px;border:2px solid var(--line2);border-radius:4px;overflow:hidden;background:#05081a;box-shadow:0 0 0 1px #000,0 0 26px rgba(0,229,255,.08),inset 0 0 60px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none}
+  .stage{position:relative;touch-action:none;margin-top:10px;border:2px solid var(--line2);border-radius:4px;overflow:hidden;background:#05081a;box-shadow:0 0 0 1px #000,0 0 26px rgba(0,229,255,.08),inset 0 0 60px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none}
   .stage::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(105% 100% at 50% 45%,transparent 68%,rgba(1,2,12,.42) 100%)}
   .stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);opacity:.55}
   canvas{display:block;width:100%;height:auto;touch-action:none}
@@ -249,7 +257,7 @@
      spawns at the exact touch point (JS sets left/top), stays translucent
      while held so enemies behind it remain visible, and vanishes on
      release — both bottom corners stay clear for spotting monsters */
-  #joyHint{position:absolute;left:20px;bottom:20px;width:46px;height:46px;border-radius:50%;border:1px dashed rgba(0,229,255,.30);background:rgba(6,8,26,.05);display:none;z-index:4;pointer-events:none;opacity:.55}
+  #joyHint{position:absolute;left:50%;margin-left:-23px;bottom:14px;width:46px;height:46px;border-radius:50%;border:1px dashed rgba(0,229,255,.30);background:rgba(6,8,26,.05);display:none;z-index:4;pointer-events:none;opacity:.55}
   #joyHint i{position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;background:rgba(43,255,98,.22);transform:translate(-50%,-50%)}
   .stage.touch #joyHint{display:block}
   .stage.joy-active #joyHint{opacity:0}
@@ -261,7 +269,7 @@
      opacity ~0.38 so the bottom-right battlefield shows through; it sits
      inset from the corner instead of hugging it, and deepens only while
      actually pressed */
-  #dashBtn{position:absolute;right:22px;bottom:28px;z-index:4;display:none;width:64px;height:64px;min-height:64px;border-radius:50%;border:1.5px solid rgba(255,46,136,.8);background:rgba(6,8,26,.06);color:var(--magenta2);font-weight:900;font-size:13.5px;font-family:var(--mono);opacity:.38;touch-action:none;padding:0;overflow:hidden;--p:0}
+  #dashBtn{position:absolute;right:16px;bottom:20px;z-index:4;display:none;width:48px;height:48px;min-height:48px;border-radius:50%;border:1.5px solid rgba(255,46,136,.8);background:rgba(6,8,26,.06);color:var(--magenta2);font-weight:900;font-size:11.5px;font-family:var(--mono);opacity:.26;touch-action:none;padding:0;overflow:hidden;--p:0}
   #dashBtn.pressing,#dashBtn:active{opacity:1;background:rgba(255,46,136,.22);border-color:var(--magenta)}
   .stage.touch #dashBtn{display:block}
   /* cooldown sweep: a dark sector that shrinks from full to empty as the
@@ -571,7 +579,7 @@
     #ovEnd .finalstats{grid-template-columns:repeat(4,1fr)}
     #joy{width:92px;height:92px}
     #joyHint{left:14px;bottom:12px;width:40px;height:40px}
-    #dashBtn{width:58px;height:58px;min-height:58px;right:18px;bottom:20px;font-size:13px}
+    #dashBtn{width:46px;height:46px;min-height:46px;right:14px;bottom:16px;font-size:11px}
   }
   /* phone landscape IN-GAME: the HUD leaves the flow entirely and floats
      as a translucent strip over the top edge of the battlefield, while
@@ -639,7 +647,7 @@
   <div class="hud">
     <div class="hseg grow"><span class="hk">HP <span id="shieldTxt"></span></span><div class="bar" id="hpBar"><i style="width:100%"></i></div><span class="hv" id="hpTxt">100/100</span></div>
     <div class="hseg grow"><span class="hk">CORE</span><div class="bar" id="coreBar"><i style="width:100%"></i></div><span class="hv" id="coreTxt">200/200</span></div>
-    <div class="hseg fix"><span class="hk">WAVE</span><span class="hv" id="waveTxt">—</span><span class="hsep">·</span><span class="hk">SCORE</span><span class="hv" id="scoreTxt">0</span><span class="hk">KILL <span id="killTxt">0</span></span></div>
+    <div class="hseg fix"><span class="hk">WAVE</span><span class="hv" id="waveTxt">—</span><span class="hsep">·</span><span class="hk">SCORE</span><span class="hv" id="scoreTxt">0</span><span class="hk">KILL <span id="killTxt">0</span></span><span class="hk">剩餘 <span id="remainTxt">0</span></span></div>
     <div class="hseg fix"><span class="hk">COIN</span><span class="hv" id="coinTxt" style="color:var(--amber)">0</span><span class="hsep">·</span><span class="hk">COMBO</span><span class="hv" id="comboTxt">x0</span><span class="hk" id="feverTxt">FEVER 0/50</span></div>
     <div class="hseg fix" id="dashHudSeg" title="衝刺冷卻 / 充能狀態"><span class="hk" style="color:var(--magenta2)">DASH</span><div class="dash-track"><i id="dashHudFill" style="width:100%"></i></div><span class="hv" id="dashHudTxt">READY</span><span class="hv" id="dashHudPips" style="color:var(--magenta2);font-size:11px;letter-spacing:2px"></span></div>
   </div>
@@ -761,7 +769,7 @@
       </div>
     </div>
   </div>
-  <footer class="gamefoot" style="margin-top:18px">BUG HUNTER — WASD / 方向鍵移動 · 自動瞄準＋自動射擊（可切換滑鼠瞄準）· 空白鍵衝刺 · P 暫停 · 手機用浮動搖桿（左半屏按住拖曳）</footer>
+  <footer class="gamefoot" style="margin-top:18px">BUG HUNTER — WASD / 方向鍵移動 · 自動瞄準＋自動射擊（可切換滑鼠瞄準）· 空白鍵衝刺 · P 暫停 · 手機單手操作（按住戰場任意處拖曳移動、快速點兩下衝刺）</footer>
   </div><!-- /view-game -->
 
   <!-- ============ VIEW: HOW TO PLAY ============ -->
@@ -778,7 +786,7 @@
     <p class="sub">規則很簡單：你和 Core 共存亡。敵人碰到 Core 會扣 Core 血、碰到你會扣你的血；一般小怪撞到 Core 就會消失，但<b style="color:#fff">菁英怪與 Boss 不會撞 Core 消失</b>——牠們扣完 Core 血會被彈開、短暫硬直，冷卻約 2 秒後再逼近，<b style="color:#fff">必須把牠們打死才算過波</b>，站著不打是過不了關的。你被擊中後有短暫無敵與護盾保護，善用衝刺穿過包圍網。</p>
     <div class="grid2">
       <div class="tile"><h3>電腦</h3><ul><li><b style="color:#fff">WASD / 方向鍵</b> — 移動</li><li><b style="color:#fff">自動瞄準（預設）</b> — 武器自動鎖定最近的敵人並自動射擊，你只要專心走位；遊玩中游標會隱藏，滑鼠怎麼動都不會干擾瞄準方向</li><li><b style="color:#fff">滑鼠瞄準（可選）</b> — 想自己瞄的話，在開始畫面或暫停選單把「瞄準方式」切成滑鼠瞄準，射擊方向改由滑鼠決定；設定會記住，下次開啟仍是你的選擇</li><li><b style="color:#fff">空白鍵 / Shift</b> — 衝刺閃避（冷卻看角色身邊的小弧與上方 HUD 的 DASH 指示；雙重衝刺會顯示兩段充能）</li><li><b style="color:#fff">P / Esc</b> — 暫停</li></ul></div>
-      <div class="tile"><h3>手機</h3><ul><li><b style="color:#fff">浮動搖桿</b> — 在戰場左半部任意位置按住，搖桿就會出現在你的手指下，拖曳移動、放開消失，不會常駐擋住左下角視野（左下角只有一個很淡的小圈提示）</li><li><b style="color:#fff">右下半透明按鈕</b> — 衝刺；平時只有淡邊框，後面的怪看得見。<b style="color:#fff">衝刺有冷卻</b>：冷卻中按鈕會被扇形遮罩蓋住並顯示剩餘秒數，充滿時邊框會閃亮一下；冷卻中連按不會排隊觸發，只會輕微抖動提醒你還沒好。選到「雙重衝刺」後按鈕下方會多出充能點，用掉一段、另一段仍可衝</li><li>左手搖桿＋右手衝刺可以<b style="color:#fff">雙指同時操作</b></li><li>武器會<b style="color:#fff">自動鎖定</b>最近的敵人，你只要專心走位</li></ul></div>
+      <div class="tile"><h3>手機（單手）</h3><ul><li><b style="color:#fff">按住拖曳移動</b> — 拇指按在戰場任意位置往想去的方向拖，角色就朝那個方向移動；不用搖桿底座，左右視野都不會被擋住</li><li><b style="color:#fff">快速點兩下</b> — 衝刺閃避，單手就能完成移動加衝刺。右下角也留了一顆小小的半透明衝刺鈕當備援</li><li><b style="color:#fff">衝刺有冷卻</b>：冷卻中按鈕會顯示剩餘秒數，充滿時邊框會閃亮一下；選到「雙重衝刺」後按鈕下方會多出充能點</li><li>武器會<b style="color:#fff">自動鎖定</b>最近的敵人，你只要專心走位</li></ul></div>
     </div>
     <div class="grid2" style="margin-top:8px">
       <div class="tile"><h3>挑戰模式</h3><p>10 波敵人 + 最終 Boss「NULL_POINTER.exe」。第 5 波菁英與第 10 波 Boss 都不會撞 Core 消失，必須真正擊殺才算過波／通關。通關依難度獲得 Code 幣獎勵，難度越高獎勵越多，擊殺 Boss 另有獎勵。</p></div>
@@ -912,9 +920,14 @@
     <div class="bestcard"><div class="lab">Best Score — 挑戰最高分</div><div class="val" id="bestVal">0</div><div class="lab" id="bestWave">—</div></div>
     <div class="bestcard"><div class="lab">Endless Best — 無盡最佳</div><div class="val" id="endlessBestVal">—</div><div class="lab" id="endlessBestSub">尚無紀錄</div></div>
     <h2>無盡排行榜</h2>
-    <p class="sub">無盡模式專屬：結算時輸入暱稱上傳成績，所有玩家共用同一個榜單，挑戰模式不列入。每台裝置有自己的 playerId；成就、Code 幣與本機最佳都存在各自裝置上，同學之間互不影響。</p>
+    <p class="sub">無盡模式專屬：結算時輸入暱稱上傳成績，依裝置分為手機榜與電腦榜（「全部」含歷來所有成績），挑戰模式不列入。每台裝置有自己的 playerId；成就、Code 幣與本機最佳都存在各自裝置上，同學之間互不影響。</p>
     <div class="lbbox">
       <div class="lbtop"><span id="lbStatus">排行榜</span><button class="tbtn" id="lbRefreshBtn">↻ 重新整理</button></div>
+      <div class="seg" id="lbBoardSeg" role="group" aria-label="排行榜分類" style="margin:8px 0">
+        <button type="button" data-board="mobile">手機榜</button>
+        <button type="button" data-board="desktop">電腦榜</button>
+        <button type="button" data-board="all-time">全部</button>
+      </div>
       <div class="lbnick">
         <label for="lbNickInputAch">你的暱稱</label>
         <input id="lbNickInputAch" type="text" maxlength="16" autocomplete="off" placeholder="先設好暱稱，無盡結算會自動帶入">
@@ -942,6 +955,14 @@ var W=1000,H=600;
 var stage=document.getElementById('stage');
 function fitWorld(){
   if(!stage.clientWidth)return;
+  if(document.fullscreenElement===stage){
+    /* fullscreen: the battlefield fills the whole screen; the HUD is
+       moved inside the stage and floats over its top edge */
+    var fw=stage.clientWidth,fh=window.innerHeight||stage.clientHeight||600;
+    W=1000;H=Math.max(300,Math.min(900,Math.round(W*fh/fw)));
+    cv.width=W;cv.height=H;cv.style.height=fh+'px';
+    return;
+  }
   var w=stage.clientWidth||window.innerWidth||360;
   var landscape=window.innerWidth>window.innerHeight;
   var targetH;
@@ -1261,6 +1282,11 @@ if(selectedMode!=='endless')selectedMode='story';
    mouse aim is opt-in from the start card / pause menu and persists */
 var aimMode=store.get('aimMode','auto');
 if(aimMode!=='mouse')aimMode='auto';
+/* touch-first device (phone/tablet): mouse aim makes no sense there —
+   hide the aim picker (CSS body.touchdev) and force auto-aim. A desktop
+   with a touchscreen still reports pointer:fine, so it keeps the option. */
+var IS_TOUCH_DEV=!!((window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||('ontouchstart' in window&&!(window.matchMedia&&window.matchMedia('(pointer:fine)').matches)));
+if(IS_TOUCH_DEV){aimMode='auto';document.body.classList.add('touchdev');}
 
 /* ---------- achievements ---------- */
 var ACH=[
@@ -2347,7 +2373,7 @@ window.addEventListener('touchstart',function(){stage.classList.add('touch');},{
    never reach the canvas — left-thumb move + right-thumb dash work at
    the same time without stealing each other's touch. */
 var joy=document.getElementById('joy'),knob=document.getElementById('joyKnob'),joyId=null,joyOX=0,joyOY=0;
-var JOY_MAX=38;
+var JOY_MAX=34;
 function stagePoint(t){
   var r=stage.getBoundingClientRect();
   return {x:t.clientX-r.left,y:t.clientY-r.top,w:r.width,h:r.height};
@@ -2363,9 +2389,16 @@ function joySpawn(t){
 function joyMove(t){
   var pt=stagePoint(t);
   var dx=pt.x-joyOX,dy=pt.y-joyOY,d=Math.hypot(dx,dy);
-  if(d>JOY_MAX){dx=dx/d*JOY_MAX;dy=dy/d*JOY_MAX;}
+  /* relative drag: when the thumb travels past the ring, the origin
+     follows it (re-centers) so direction changes stay responsive and
+     one thumb can steer across the whole field without lifting */
+  if(d>JOY_MAX){
+    joyOX=pt.x-dx/d*JOY_MAX;joyOY=pt.y-dy/d*JOY_MAX;
+    joy.style.left=joyOX+'px';joy.style.top=joyOY+'px';
+    dx=dx/d*JOY_MAX;dy=dy/d*JOY_MAX;
+  }
   knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';
-  if(Math.hypot(dx,dy)/JOY_MAX<0.14){joyVec.x=0;joyVec.y=0;}
+  if(Math.hypot(dx,dy)/JOY_MAX<0.08){joyVec.x=0;joyVec.y=0;}
   else{joyVec.x=dx/JOY_MAX;joyVec.y=dy/JOY_MAX;}
 }
 function joyRelease(){
@@ -2374,15 +2407,20 @@ function joyRelease(){
   knob.style.transform='translate(-50%,-50%)';
   joy.classList.remove('show');stage.classList.remove('joy-active');
 }
+/* one-hand play: press ANYWHERE on the battlefield and drag — relative
+   displacement steers the player, no fixed pad, no left/right zones.
+   A quick double-tap (two short taps in a row) dashes, so a single
+   thumb does everything; the small ghost button stays as backup. */
+var tapT0=0,tapX=0,tapY=0,lastTapEnd=0;
 cv.addEventListener('touchstart',function(e){
   stage.classList.add('touch');
   if(!G||G.state!=='playing'||joyId!==null)return;
-  for(var i=0;i<e.changedTouches.length;i++){
-    var t=e.changedTouches[i],pt=stagePoint(t);
-    if(pt.x<=pt.w*0.62){e.preventDefault();joyId=t.identifier;joySpawn(t);break;}
-  }
+  var t=e.changedTouches[0];
+  e.preventDefault();joyId=t.identifier;joySpawn(t);
+  tapT0=Date.now();var pt=stagePoint(t);tapX=pt.x;tapY=pt.y;
 },{passive:false});
 window.addEventListener('touchmove',function(e){
+  if(G&&G.state==='playing'&&currentView==='game'&&!document.querySelector('.overlay.show'))e.preventDefault();
   if(joyId===null)return;
   for(var i=0;i<e.changedTouches.length;i++){
     if(e.changedTouches[i].identifier===joyId){e.preventDefault();joyMove(e.changedTouches[i]);}
@@ -2391,13 +2429,28 @@ window.addEventListener('touchmove',function(e){
 function joyEnd(e){
   if(joyId===null)return;
   for(var i=0;i<e.changedTouches.length;i++){
-    if(e.changedTouches[i].identifier===joyId){joyRelease();break;}
+    if(e.changedTouches[i].identifier===joyId){
+      var t=e.changedTouches[i],pt=stagePoint(t),now=Date.now();
+      var isTap=(e.type==='touchend'&&now-tapT0<250&&Math.hypot(pt.x-tapX,pt.y-tapY)<14);
+      joyRelease();
+      if(isTap){
+        if(now-lastTapEnd<340){lastTapEnd=0;tryDash();}
+        else lastTapEnd=now;
+      }
+      break;
+    }
   }
 }
 window.addEventListener('touchend',joyEnd);
 window.addEventListener('touchcancel',joyEnd);
 window.addEventListener('blur',joyRelease);
-document.addEventListener('visibilitychange',function(){if(document.hidden)joyRelease();});
+/* auto-pause ONLY when the app really goes away (tab/app switch).
+   Finger sliding off the field, system gestures, blur and resize must
+   never pause a run — the mobile URL bar collapsing mid-drag used to
+   fire resize -> refit -> pause, which felt like random pausing. */
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){joyRelease();if(G&&G.state==='playing'&&currentView==='game')togglePause();}
+});
 /* dash: own element, own touch id — stopPropagation keeps a dash tap from
    ever being read as a joystick spawn, and vice versa */
 var dashBtnEl=document.getElementById('dashBtn');
@@ -3736,6 +3789,7 @@ function updateHUD(){
   document.getElementById('waveTxt').textContent=G.wave?('第 '+G.wave+' 波'+(G.mode==='endless'?' ∞':'')):'—';
   var stx=document.getElementById('scoreTxt');stx.textContent=fmtNum(G.score);stx.title='分數 '+G.score;
   document.getElementById('killTxt').textContent=fmtNum(G.kills);
+  var rm=document.getElementById('remainTxt');if(rm)rm.textContent=(G.enemies?G.enemies.length:0)+(G.spawnQueue?G.spawnQueue.length:0)+(G.pendingSpawns?G.pendingSpawns.length:0);
   document.getElementById('coinTxt').textContent=fmtNum(G.coinsGot);
   var ct=document.getElementById('comboTxt');
   ct.textContent='x'+G.combo+(G.combo>=10?' +'+(Math.floor(G.combo/10)*10)+'%':'');
@@ -4142,7 +4196,7 @@ setTimeout(function(){refit();},60);
 requestAnimationFrame(loop);
 var fitT=null;
 /* resize / rotate: refit the world; mid-game positions are rescaled (never reset),
-   and a running game auto-pauses so the player can re-orient */
+   positions rescale in place; play is NOT paused by a resize */
 function refit(){
   clearTimeout(fitT);
   fitT=setTimeout(function(){
@@ -4163,7 +4217,9 @@ function refit(){
     G.bullets.forEach(scp);G.ebullets.forEach(scp);G.coins.forEach(scp);if(G.supplies)G.supplies.forEach(scp);
     G.parts.forEach(scp);G.texts.forEach(scp);G.ghosts.forEach(scp);
     mouse.x*=sx;mouse.y*=sy;
-    if(G.state==='playing')togglePause();
+    /* NO auto-pause on resize: positions are rescaled in place and play
+       continues (mobile browser chrome showing/hiding resizes the
+       viewport constantly during touch play) */
     updateHUD();
   },80);
 }
@@ -4251,6 +4307,19 @@ const LB_API_KEY='cb_bug-hunter_88b38b938a37beb92cfb831a1999b906';
 const LB_GAME_ID='bug-hunter';
 var LB_API_BASE='https://api.cheddaboards.com';
 var lbState={uploading:false,uploaded:false,loading:false,seq:0};
+/* device-split boards: CheddaBoards has no per-score metadata, but it
+   supports targeted category boards — uploads go to the fan-out board
+   (all-time = 全部, incl. legacy scores) AND to this device's targeted
+   board ('mobile' / 'desktop', created in the dashboard). Reads show
+   the selected board, defaulting to the player's own device. */
+var LB_DEVICE=(typeof IS_TOUCH_DEV!=='undefined'&&IS_TOUCH_DEV)?'mobile':'desktop';
+var lbBoard=LB_DEVICE;
+function lbBoardLabel(b){return b==='mobile'?'手機榜':(b==='desktop'?'電腦榜':'全部');}
+function paintLbBoard(){
+  document.querySelectorAll('#lbBoardSeg button').forEach(function(b){
+    b.classList.toggle('on',b.getAttribute('data-board')===lbBoard);
+  });
+}
 function lbConfigured(){
   return !!LB_API_KEY&&LB_API_KEY!=='PASTE_KEY_HERE'&&!!LB_GAME_ID&&LB_GAME_ID!=='PASTE_GAME_ID_HERE';
 }
@@ -4364,10 +4433,28 @@ function loadLeaderboard(force){
   var seq=++lbState.seq;
   lbState.loading=true;
   if(status)status.textContent='載入中…';
-  lbReq('GET','/games/'+encodeURIComponent(LB_GAME_ID)+'/scoreboards/all-time?limit=10').then(function(res){
+  lbReq('GET','/games/'+encodeURIComponent(LB_GAME_ID)+'/scoreboards/'+encodeURIComponent(lbBoard)+'?limit=10').then(function(res){
     if(seq!==lbState.seq)return;
     lbState.loading=false;
     if(!res||!res.ok){
+      if(lbBoard!=='all-time'){
+        /* device board may not exist in the backend yet — fall back to
+           the combined board instead of showing a broken empty list */
+        lbReq('GET','/games/'+encodeURIComponent(LB_GAME_ID)+'/scoreboards/all-time?limit=10').then(function(r2){
+          if(seq!==lbState.seq)return;
+          if(r2&&r2.ok){r2.json().then(function(data){
+            if(seq!==lbState.seq)return;
+            var rows=lbNormalize(data);
+            if(status)status.textContent='無盡排行榜 · '+lbBoardLabel(lbBoard)+'（目前顯示全部成績）';
+            if(rows.length)lbRenderRows(lists,rows);
+            else lbRenderMessage(lists,'榜上還沒有成績 — 成為第一個上傳的人！');
+          }).catch(function(){});return;}
+          if(status)status.textContent='連不上排行榜';
+          lbRenderMessage(lists,'目前離線或排行榜服務忙碌，遊戲不受影響 — 先顯示你的本機最佳紀錄：');
+          lbRenderLocal(lists);
+        });
+        return;
+      }
       if(status)status.textContent='連不上排行榜';
       lbRenderMessage(lists,'目前離線或排行榜服務忙碌，遊戲不受影響 — 先顯示你的本機最佳紀錄：');
       lbRenderLocal(lists);return;
@@ -4378,10 +4465,10 @@ function loadLeaderboard(force){
       /* renderers clear the list first, so an empty board shows the
          empty message with NO leftover rows from a previous load */
       if(rows.length){
-        if(status)status.textContent='無盡排行榜 · 前 '+rows.length+' 名';
+        if(status)status.textContent='無盡排行榜 · '+lbBoardLabel(lbBoard)+' · 前 '+rows.length+' 名';
         lbRenderRows(lists,rows);
       }else{
-        if(status)status.textContent='無盡排行榜 · 尚無紀錄';
+        if(status)status.textContent='無盡排行榜 · '+lbBoardLabel(lbBoard)+' · 尚無紀錄';
         lbRenderMessage(lists,'榜上還沒有成績 — 成為第一個上傳的人！');
       }
     }).catch(function(){
@@ -4430,13 +4517,20 @@ function uploadLbScore(){
   if(nick&&lbIsAsciiNick(nick))nameJobs.push(lbReq('PUT','/players/'+encodeURIComponent(pid)+'/nickname',{nickname:nick}));
   else if(nick)nameJobs.push(lbReq('PUT','/players/'+encodeURIComponent(pid)+'/display-name',{displayName:nick}));
   Promise.all(nameJobs).then(function(){
-    return lbReq('POST','/scores',{playerId:pid,gameId:LB_GAME_ID,score:score,streak:wave});
-  }).then(function(res){
+    /* fan-out submit (lands on all-time/全部) + targeted submit to this
+       device's board; either succeeding counts as uploaded */
+    return Promise.all([
+      lbReq('POST','/scores',{playerId:pid,gameId:LB_GAME_ID,score:score,streak:wave}),
+      lbReq('POST','/scores',{playerId:pid,gameId:LB_GAME_ID,score:score,streak:wave,scoreboardId:LB_DEVICE})
+    ]);
+  }).then(function(results){
     lbState.uploading=false;
+    var res=(results[0]&&results[0].ok)?results[0]:results[1];
     if(res&&res.ok){
       lbState.uploaded=true;
       if(btn){btn.disabled=true;btn.textContent='✓ 已上傳';}
-      if(msg)msg.textContent='已上傳到線上排行榜！最新榜單：';
+      lbBoard=LB_DEVICE;paintLbBoard();
+      if(msg)msg.textContent='已上傳到'+lbBoardLabel(LB_DEVICE)+'！最新榜單：';
       loadLeaderboard(true);
     }else{
       if(btn){btn.disabled=false;btn.textContent='上傳成績';}
@@ -4447,6 +4541,10 @@ function uploadLbScore(){
 (function initLeaderboard(){
   var ub=document.getElementById('lbUploadBtn');if(ub)ub.addEventListener('click',uploadLbScore);
   var rb=document.getElementById('lbRefreshBtn');if(rb)rb.addEventListener('click',function(){loadLeaderboard(true);});
+  document.querySelectorAll('#lbBoardSeg button').forEach(function(b){
+    b.addEventListener('click',function(){lbBoard=b.getAttribute('data-board');paintLbBoard();loadLeaderboard(true);});
+  });
+  paintLbBoard();
   /* achievements-page nickname: set it BEFORE a run; it is the SAME
      stored nickname the endless settlement form pre-fills and uploads */
   var achInp=document.getElementById('lbNickInputAch'),achBtn=document.getElementById('lbNickSaveBtn'),achMsg=document.getElementById('lbNickMsg');
@@ -4496,6 +4594,16 @@ document.getElementById('resumeBtn').addEventListener('click',function(){toggleP
    chrome and browser UI all drop away); entering or leaving re-fits
    the world through the normal resize path, which also auto-pauses a
    running game so nobody loses a run to the transition */
+/* fullscreen the STAGE, but the HUD element is moved inside it first
+   (and moved back on exit) so HP/CORE/wave/remaining/combo/fever/dash
+   stay visible as a translucent overlay; pause/upgrade/end overlays
+   already live inside the stage, so they keep working fullscreen */
+var hudEl=document.querySelector('.hud'),hudHome=hudEl?hudEl.parentNode:null,hudNext=hudEl?hudEl.nextSibling:null;
+function syncFullscreenHud(){
+  if(!hudEl)return;
+  if(document.fullscreenElement===stage){stage.appendChild(hudEl);}
+  else if(hudHome&&hudEl.parentNode!==hudHome){hudHome.insertBefore(hudEl,hudNext);}
+}
 function toggleFullscreen(){
   try{
     if(document.fullscreenElement){document.exitFullscreen();return;}
@@ -4511,7 +4619,7 @@ function toggleFullscreen(){
   var b=document.getElementById(id);
   if(b)b.addEventListener('click',toggleFullscreen);
 });
-document.addEventListener('fullscreenchange',function(){refit();});
+document.addEventListener('fullscreenchange',function(){syncFullscreenHud();refit();});
 var phb=document.getElementById('pauseHomeBtn');if(phb)phb.addEventListener('click',backToMenu);
 var heb=document.getElementById('homeBtnEnd');if(heb)heb.addEventListener('click',backToMenu);
 document.getElementById('pauseRestartBtn').addEventListener('click',function(){document.getElementById('ovPause').classList.remove('show');startGame();});
